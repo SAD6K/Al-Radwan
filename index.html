@@ -410,12 +410,32 @@
     document.getElementById("quranSearch").addEventListener("input", renderSurahIndex);
 
     function showMushafPage(pageNum) {
-      currentPageNum = Math.max(1, Math.min(604, pageNum));
-      const padded = String(currentPageNum).padStart(3, "0");
-      document.getElementById("mushafImg").src = `https://www.searchtruth.com/quran/images/images1/page${padded}.gif`;
-      document.getElementById("pageIndicator").textContent = `صفحة ${currentPageNum} من 604`;
-      localStorage.setItem("radwan_mushaf_page", currentPageNum);
+  currentPageNum = Math.max(1, Math.min(604, pageNum));
+  const padded = String(currentPageNum).padStart(3, "0");
+  const img = document.getElementById("mushafImg");
+
+  const sources = [
+    `https://cdn.islamic.network/quran/images/high-resolution/${currentPageNum}.png`,
+    `https://www.everyayah.com/data/QuranPages/page${padded}.png`,
+    `https://www.searchtruth.com/quran/images/images1/page${padded}.gif`
+  ];
+
+  let idx = 0;
+  img.onerror = () => {
+    idx++;
+    if (idx < sources.length) {
+      img.src = sources[idx];
+    } else {
+      document.getElementById("pageIndicator").textContent =
+        `صفحة ${currentPageNum} من 604 — تعذر تحميل الصورة من الشبكة`;
     }
+  };
+
+  document.getElementById("pageIndicator").textContent = `صفحة ${currentPageNum} من 604`;
+  img.src = sources[0];
+  localStorage.setItem("radwan_mushaf_page", currentPageNum);
+}
+
 
     function openMushaf(surahNumber) {
       const s = allSurahs.find(x => x.number === surahNumber);
