@@ -746,7 +746,25 @@
     function handleOrientation(e) {
       let heading = null;
       if (typeof e.webkitCompassHeading === "number") heading = e.webkitCompassHeading;
-      else if (typeof e.alpha === "number") heading = 360 - e.alpha;
+      else if (typeof e.alpha === "number") heading = 360 - e.alpha;      if (heading !== null) {
+        const rot = currentQiblaBearing - heading;
+        document.getElementById("qiblaNeedle").style.transform = `rotate(${rot}deg)`;
+        document.getElementById("compassMsg").textContent = "البوصلة تعمل — أدر جوالك حتى يتجه السهم الذهبي للأعلى.";
+      }
+    }
+
+    document.getElementById("enableCompassBtn").addEventListener("click", async () => {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm === "granted") window.addEventListener("deviceorientation", handleOrientation, true);
+        } catch {
+          document.getElementById("compassMsg").textContent = "يرجى السماح بالوصول لحساس البوصلة.";
+        }
+      } else if ("ondeviceorientationabsolute" in window) {
+        window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+      } else {
+        window.addEventListener("deviceorientation", handleOrientation, true);
       }
     });
 
