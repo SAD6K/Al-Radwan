@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرضوان — مكان لقلوب تنشد الطمأنينة</title>
+  <style>
+    :root { --bg: #0b1628; --card: #132542; --gold: #d4af37; --text: #eef3f9; --muted: #b6c4d6; }
+    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+    header { text-align: center; padding: 24px 16px; border-bottom: 1px solid rgba(212,175,55,.25); }
+    header img { width: 120px; height: 120px; border-radius: 18px; object-fit: cover; border: 2px solid var(--gold); }
+    h1 { margin: 12px 0 4px; color: var(--gold); font-size: 1.6rem; }
+    main { max-width: 820px; margin: auto; padding: 16px; display: grid; gap: 16px; }
+    section { background: var(--card); padding: 16px; border-radius: 14px; border: 1px solid rgba(212,175,55,.18); }
+    select, input, button { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(212,175,55,.35); background: #0c192e; color: var(--text); font-size: 0.95rem; }
+    button { background: var(--gold); color: #0b1628; font-weight: bold; cursor: pointer; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .ayah { padding: 10px; border-bottom: 1px dashed rgba(255,255,255,.12); }
+    .hadith { padding: 12px; border-radius: 10px; background: #0c192e; margin-bottom: 10px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; background: rgba(212,175,55,.18); color: var(--gold); }
+    #radwanOut { margin-top: 10px; padding: 12px; border-radius: 10px; background: #0c192e; min-height: 48px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.jpg" alt="شعار الرضوان" />
+    <h1>الرضوان</h1>
+    <div>مكان لقلوب تنشد الطمأنينة</div>
+  </header>
+
+  <main>
+    <section>
+      <h2>المصحف والتلاوة</h2>
+      <div class="row">
+        <select id="surahSelect"></select>
+        <select id="reciterSelect">
+          <option value="ar.alafasy">مشاري العفاسي</option>
+          <option value="ar.husary">محمود خليل الحصري</option>
+          <option value="ar.minshawi">محمد صديق المنشاوي</option>
+        </select>
+        <button id="loadSurahBtn">عرض السورة</button>
+      </div>
+      <audio id="audioPlayer" controls style="width:100%; margin-bottom:12px;"></audio>
+      <div id="ayahsBox">اختر سورة ثم اضغط «عرض السورة».</div>
+    </section>
+
+    <section>
+      <h2>الأحاديث</h2>
+      <div class="row">
+        <select id="gradeFilter">
+          <option value="all">كل الدرجات</option>
+          <option value="صحيح">صحيح</option>
+          <option value="ضعيف">ضعيف</option>
+          <option value="مسند">مسند</option>
+        </select>
+      </div>
+      <div id="hadithBox">جاري التحميل...</div>
+    </section>
+
+    <section>
+      <h2>مساعد «رضوان»</h2>
+      <div class="row">
+        <input id="radwanInput" type="text" placeholder="ابحث في الأحاديث أو اسأل عن سورة..." style="flex:1; min-width:200px;" />
+        <button id="radwanBtn">اسأل رضوان</button>
+      </div>
+      <div id="radwanOut">اكتب كلمة أو سؤالاً للبحث داخل الموقع.</div>
+    </section>
+  </main>
+
+  <script>
+    let hadiths = [];
+    const surahSelect = document.getElementById("surahSelect");
+    const reciterSelect = document.getElementById("reciterSelect");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const ayahsBox = document.getElementById("ayahsBox");
+
+    fetch("https://api.alquran.cloud/v1/surah")
+      .then(r => r.json())
+      .then(d => {
+        surahSelect.innerHTML = d.data.map(s => `<option value="${s.number}">${s.number}. ${s.name}</option>`).join("");
+      });
+
+    document.getElementById("loadSurahBtn").addEventListener("click", async () => {
+      const num = surahSelect.value;
+      const reciter = reciterSelect.value;
+      ayahsBox.textContent = "جاري تحميل السورة...";
+      const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/${reciter}`);
+      const data = await res.json();
+      const ayahs = data.data.ayahs;
+      audioPlayer.src = ayahs[0].audio;
+      ayahsBox.innerHTML = ayahs.map(a => `<div class="ayah"><b>[${a.numberInSurah}]</b> ${a.text}</div>`).join("");
+    });
+
+    async function loadHadiths() {
+      try {
+        const res = await fetch("hadith.json");
+        hadiths = await res.json();
+        renderHadiths();
+      } catch {
+        document.getElementById("hadithBox").textContent = "تعذر قراءة hadith.json، تأكد من وجوده في نفس المجلد.";
+      }
+    }
+
+    function renderHadiths() {
+      const g = document.getElementById("gradeFilter").value;
+      const list = g === "all" ? hadiths : hadiths.filter(h => h.grade === g);
+      document.getElementById("hadithBox").innerHTML = list.map(h => `
+        <div class="hadith">
+          <span class="badge">${h.grade}</span>
+          <div>${h.text}</div>
+          <small style="color:var(--muted)">الراوي: ${h.narrator} — المصدر: ${h.source}</small>
+        </div>
+      `).join("") || "لا توجد أحاديث مطابقة.";
+    }
+
+    document.getElementById("gradeFilter").addEventListener("change", renderHadiths);
+
+    document.getElementById("radwanBtn").addEventListener("click", () => {
+      const q = document.getElementById("radwanInput").value.trim();
+      if (!q) return;
+      const matches = hadiths.filter(h => h.text.includes(q) || h.narrator.includes(q) || h.grade.includes(q));
+      document.getElementById("radwanOut").innerHTML = matches.length
+        ? matches.map(m => `<div>• <b>[${m.grade}]</b> ${m.text} <small>(${m.narrator})</small></div>`).join("")
+        : "لم أجد حديثاً مطابقاً في الملف المحلي؛ يمكنك أيضاً اختيار السورة من الأعلى لقراءتها.";
+    });
+
+    loadHadiths();
+  </script>
+</body>
+</html>
