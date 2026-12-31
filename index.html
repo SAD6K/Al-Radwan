@@ -445,6 +445,15 @@
       name: "سورة " + name
     }));
 
+    // توحيد فحص استجابات الشبكة قبل قراءة JSON
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} عند طلب البيانات`);
+      }
+      return response.json();
+    }
+
     let currentPageNum = 1;
 
     function normalizeAr(str) {
@@ -513,7 +522,7 @@
           fallback.style.display = "block";
           fallback.textContent = "جاري تحميل نص الصفحة كبديل...";
           indicator.textContent = `صفحة ${currentPageNum} من 604 (وضع النص الواضح)`;
-          fetch(`https://api.alquran.cloud/v1/page/${currentPageNum}/quran-simple`)
+          fetchJson(`https://api.alquran.cloud/v1/page/${currentPageNum}/quran-simple`)
             .then(r => r.json())
             .then(d => {
               const ayahs = (d.data && d.data.ayahs) ? d.data.ayahs : [];
@@ -610,7 +619,7 @@
     let hadiths = [];
     async function loadHadiths() {
       try {
-        const res = await fetch("hadith.json");
+        const res = await fetchJson("hadith.json");
         hadiths = await res.json();
         renderHadiths();
       } catch {
@@ -698,7 +707,7 @@
     async function loadAyah() {
       const ref = AYAT[damascusDay() % AYAT.length];
       try {
-        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${ref}/quran-simple`);
+        const res = await fetchJson(`https://api.alquran.cloud/v1/ayah/${ref}/quran-simple`);
         const a = (await res.json()).data;
         const name = allSurahs[a.surah.number - 1].name;
         document.getElementById("ayahText").textContent = a.text;
@@ -722,7 +731,7 @@
       resetHero("جاري جلب المواقيت...");
       document.getElementById("homeCity").textContent = "الصلاة القادمة · " + document.getElementById("syriaCity").selectedOptions[0].text;
       try {
-        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Syria&method=4`);
+        const res = await fetchJson(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Syria&method=4`);
         const d = await res.json();
         const t = d.data.timings;
         const hj = d.data.date.hijri;
