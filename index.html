@@ -798,6 +798,87 @@
       }
       renderNextPrayer();
     }, 20000);
+  </script>   <style>
+    /* مشغل الصوت */
+    #audioStatus { display: none; }
+    #rPlayer { margin-top: 14px; padding: 18px 16px 14px; border-radius: 18px; background: var(--card); border: 1px solid rgba(212,175,55,.28); text-align: center; }
+    #rPlayer[hidden] { display: none; }
+    #rpTitle { display: block; font-family: Amiri, "Traditional Arabic", serif; font-size: 1.6rem; }
+    #rpSub { color: var(--muted); font-size: .85rem; }
+    #rpSeek { -webkit-appearance: none; appearance: none; direction: ltr; width: 100%; height: 30px; margin: 12px 0 0; padding: 0; border: 0; border-radius: 0; cursor: pointer; --p: 0%; background: linear-gradient(to right, var(--gold) var(--p), rgba(255,255,255,.14) var(--p)) center / 100% 5px no-repeat; }
+    #rpSeek:focus:not(:focus-visible) { outline: none; }
+    #rpSeek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); }
+    #rpSeek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--gold); }
+    .rp-times { display: flex; justify-content: space-between; direction: ltr; color: var(--muted); font-size: .8rem; }
+    #rpToggle { display: block; width: 66px; height: 66px; margin: 4px auto 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+    #rpToggle svg { display: block; width: 100%; height: 100%; }
+  </style>
+  <script>
+    (() => {
+      const get = id => document.getElementById(id);
+      const audio = get("audioPlayer"), surah = get("audioSurahSelect"), reciter = get("reciterSelect");
+
+      const box = document.createElement("div");
+      box.id = "rPlayer";
+      box.hidden = true;
+      box.innerHTML = `
+        <strong id="rpTitle"></strong>
+        <span id="rpSub"></span>
+        <input id="rpSeek" type="range" min="0" max="1000" value="0" aria-label="موضع التلاوة">
+        <div class="rp-times"><span id="rpNow">0:00</span><span id="rpTotal">0:00</span></div>
+        <button id="rpToggle" type="button" aria-label="تشغيل أو إيقاف">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path fill="#d4af37" d="M62 32L53.2 40.8V53.2H40.8L32 62L23.2 53.2H10.8V40.8L2 32L10.8 23.2V10.8H23.2L32 2L40.8 10.8H53.2V23.2Z"/>
+            <path id="rpIcon" fill="#0b1628"/>
+          </svg>
+        </button>`;
+      audio.after(box);
+      audio.controls = false;
+
+      const seek = get("rpSeek");
+      let reciterName = "", dragging = false;
+
+      const clock = t => {
+        const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(Math.floor(t % 60)).padStart(2, "0");
+        return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+      };
+
+      const update = () => {
+        const total = Number.isFinite(audio.duration) ? audio.duration : 0;
+        const playing = !audio.paused && !audio.error;
+        if (!dragging) seek.value = total ? audio.currentTime / total * 1000 : 0;
+        seek.style.setProperty("--p", seek.value / 10 + "%");
+        get("rpNow").textContent = clock(dragging ? seek.value / 1000 * total : audio.currentTime);
+        get("rpTotal").textContent = clock(total);
+        get("rpIcon").setAttribute("d", playing ? "M24 22h6v20h-6zM34 22h6v20h-6z" : "M26 21v22l18-11z");
+        get("rpSub").textContent = audio.error ? "تعذر تشغيل الصوت، تأكد من الإنترنت"
+          : playing && audio.readyState < 3 ? "جاري التحميل..." : reciterName;
+      };
+
+      ["loadstart", "waiting", "playing", "canplay", "play", "pause", "timeupdate", "durationchange", "emptied", "error"]
+        .forEach(name => audio.addEventListener(name, update));
+
+      get("playAudioBtn").addEventListener("click", () => {
+        if (!surah.value) return;
+        get("rpTitle").textContent = surah.selectedOptions[0].text.replace(/^\d+\.\s*/, "");
+        reciterName = reciter.selectedOptions[0].text;
+        box.hidden = false;
+        update();
+      });
+
+      get("rpToggle").addEventListener("click", () => {
+        if (audio.error) audio.load();
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      });
+
+      seek.addEventListener("input", () => { dragging = true; update(); });
+      seek.addEventListener("change", () => {
+        if (Number.isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration;
+        dragging = false;
+        update();
+      });
+    })();
   </script>
 </body>
 </html>
