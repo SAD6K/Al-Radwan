@@ -869,6 +869,33 @@
       }
     }
 
+    // تجهيز نصوص السور محلياً في الخلفية حتى تفتح بسرعة عند اختيارها لاحقاً
+    async function warmQuranCache() {
+      if (!("caches" in window) || !navigator.onLine) return;
+      const box = await caches.open("radwan-quran-v1");
+      const paths = Array.from({ length: 114 }, (_, i) =>
+        `quran/surahs/${String(i + 1).padStart(3, "0")}.json`
+      );
+      const batchSize = 6;
+      for (let i = 0; i < paths.length; i += batchSize) {
+        if (!navigator.onLine) break;
+        const batch = paths.slice(i, i + batchSize);
+        await Promise.all(batch.map(async path => {
+          try {
+            const url = new URL(path, window.location.href).href;
+            if (await box.match(url)) return;
+            const response = await fetch(path, { cache: "force-cache" });
+            if (response.ok) await box.put(url, response);
+          } catch {}
+        }));
+      }
+    }
+
+    // لا يؤخر ظهور الموقع؛ يبدأ تجهيز القرآن بعد تحميل الواجهة
+    window.addEventListener("load", () => {
+      setTimeout(() => warmQuranCache().catch(() => {}), 1200);
+    });
+
     // أسماء السور التي تبدأ في الصفحة، وإلا السورة الممتدة فيها
     function surahsOnPage(page) {
       const starting = allSurahs.filter((s, i) => surahStartPages[i] === page);
