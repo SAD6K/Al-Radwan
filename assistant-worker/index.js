@@ -127,9 +127,13 @@ export default {
       });
 
       const answer =
-        typeof result?.response === "string" ? result.response :
-        typeof result?.output_text === "string" ? result.output_text :
-        "";
+        typeof result?.choices?.[0]?.message?.content === "string"
+          ? result.choices[0].message.content
+          : typeof result?.response === "string"
+            ? result.response
+            : typeof result?.output_text === "string"
+              ? result.output_text
+              : "";
 
       if (!answer.trim()) {
         return json({ error: "لم أتمكن من تجهيز إجابة الآن. حاول مجدداً." }, 502, origin);
