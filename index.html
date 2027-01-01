@@ -165,7 +165,7 @@
     .nav-btn.active { color: var(--gold); background: rgba(212,175,55,.16); font-weight: bold; }
   </style>
 
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Oxanium:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter:wght@600;700;800&family=Oxanium:wght@600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
     button, input, select { font-family: inherit; }
@@ -1120,32 +1120,32 @@
   </style>
 
   <style>
-    /* ساعة رقمية مقطّعة مثل شاشات الساعات */
+    /* ساعة بطابع شاشة قفل iPhone، دون تقسيمات رقمية */
     #nextTime {
       display: inline-block;
       min-width: 0;
       margin: 5px 0;
       padding: 0;
       direction: ltr;
-      color: #f0cc63;
-      font-family: "DSEG7 Classic", monospace;
-      font-size: clamp(2.8rem, 11vw, 3.35rem);
-      font-weight: bold;
-      letter-spacing: 1px;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
+      color: #f4d77d;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Arial, sans-serif;
+      font-size: clamp(3.15rem, 12vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -2.6px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
       border: 0;
       border-radius: 0;
       background: transparent;
       box-shadow: none;
-      text-shadow: 0 0 5px rgba(240,204,99,.24), 0 0 17px rgba(212,175,55,.16);
+      text-shadow: 0 0 9px rgba(240,204,99,.2), 0 0 24px rgba(212,175,55,.13);
       transform: none;
     }
     #nextTime::before, #nextTime::after { content: none; }
     @media (max-width: 380px) {
-      #nextTime { font-size: 2.8rem; }
+      #nextTime { font-size: 3.05rem; letter-spacing: -2px; }
     }
   </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dseg7-classic@5.3.1/700.css">
 </body>
 </html>
