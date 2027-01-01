@@ -1,0 +1,71 @@
+name: Import local Quran text
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-quran-data.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-quran:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and validate Quran dataset
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 https://github.com/CheeseWithSauce/TheHolyQuranJSONFormat/archive/refs/heads/main.zip -o /tmp/quran.zip
+          unzip -q /tmp/quran.zip -d /tmp
+          SRC=/tmp/TheHolyQuranJSONFormat-main
+          mkdir -p quran/surahs
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          src=pathlib.Path("/tmp/TheHolyQuranJSONFormat-main/surahs")
+          dest=pathlib.Path("quran/surahs")
+          counts=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6]
+          total=0
+          for n, expected in enumerate(counts,1):
+              path=src/f"{n:03}.json"
+              data=json.loads(path.read_text(encoding="utf-8"))
+              verses=data.get("verses",[])
+              assert data.get("surah_number")==n and data.get("verses_count")==expected and len(verses)==expected, f"Bad count in surah {n}"
+              for i,v in enumerate(verses,1):
+                  assert v.get("surah")==n and v.get("ayah")==i and isinstance(v.get("text_ar"),str) and v["text_ar"].strip(), f"Bad ayah {n}:{i}"
+              shutil.copy2(path,dest/path.name)
+              total+=len(verses)
+          assert total==6236 and len(list(dest.glob("*.json")))==114
+          license_text=(pathlib.Path("/tmp/TheHolyQuranJSONFormat-main/LICENSE")).read_text(encoding="utf-8")
+          note="""# بيانات القرآن الكريم
+
+تم تضمين ملفات السور من مستودع [TheHolyQuranJSONFormat](https://github.com/CheeseWithSauce/TheHolyQuranJSONFormat)، مع الاحتفاظ بنصوص الآيات كما وردت في ملفات المصدر دون إعادة صياغة.
+
+- يذكر README للمصدر أن مجموعة البيانات بالرسم العثماني ومجانية للاستخدام ولا تشترط نسبة.
+- أُرفق نص ترخيص MIT الخاص بالمستودع المصدر أدناه.
+- فحص الاستيراد: 114 ملف سورة، و6236 آية، مع التحقق من عدد آيات كل سورة وتسلسل أرقامها ووجود النص.
+- الفحص آلي وبنيوي، ولا يغني عن المراجعة المصحفية البشرية المتخصصة.
+
+## نص الترخيص المرفق بالمصدر
+
+"""
+          pathlib.Path("quran/ATTRIBUTION_AND_LICENSE.md").write_text(note+license_text,encoding="utf-8")
+          print(f"Validated {len(counts)} surahs and {total} ayahs")
+          PY
+      - name: Commit local Quran data
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add quran/surahs quran/ATTRIBUTION_AND_LICENSE.md
+          if git diff --cached --quiet; then
+            echo "Quran data already present"
+            exit 0
+          fi
+          git commit -m "Add locally hosted Quran surah data"
+          git push origin main
