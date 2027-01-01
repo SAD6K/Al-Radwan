@@ -1147,5 +1147,155 @@
       #nextTime { font-size: 3.05rem; letter-spacing: -2px; }
     }
   </style>
+
+  <style id="royal-islamic-home">
+    /* الطابع الملكي الإسلامي للواجهة الرئيسية فقط */
+    body {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.075), transparent 34rem),
+        radial-gradient(ellipse at 100% 42%, rgba(24,49,82,.34), transparent 30rem),
+        #081426;
+    }
+    header {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(212,175,55,.34);
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(230,190,75,.16), transparent 68%),
+        linear-gradient(180deg, rgba(13,29,51,.98), rgba(7,17,32,.96));
+      box-shadow: 0 10px 32px rgba(0,0,0,.24), inset 0 -1px 0 rgba(255,230,155,.08);
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: min(390px, 90vw);
+      height: 150px;
+      left: 50%;
+      top: -112px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(212,175,55,.22);
+      border-radius: 48% 48% 12px 12px;
+      box-shadow: 0 0 0 7px rgba(212,175,55,.025), 0 0 38px rgba(212,175,55,.08);
+      pointer-events: none;
+    }
+    #page-home {
+      max-width: 660px;
+      padding-top: 20px;
+    }
+    #page-home .hero,
+    #page-home .home-card,
+    #page-home .ayah-card {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.105), transparent 70%),
+        linear-gradient(145deg, rgba(22,43,70,.98), rgba(7,19,36,.99));
+      border: 1px solid rgba(212,175,55,.42);
+      box-shadow:
+        0 14px 34px rgba(0,0,0,.25),
+        inset 0 1px 0 rgba(255,239,190,.11),
+        inset 0 0 28px rgba(212,175,55,.025);
+    }
+    #page-home .hero {
+      min-height: 174px;
+      padding: 22px 20px 18px;
+      border-radius: 26px 26px 17px 17px;
+      border-top-width: 2px;
+      text-align: center;
+    }
+    #page-home .hero::before {
+      inset: 8px;
+      border: 1px solid rgba(212,175,55,.17);
+      border-radius: 20px 20px 12px 12px;
+      -webkit-mask-image: none;
+      mask-image: none;
+      opacity: .8;
+    }
+    #page-home .hero::after {
+      content: "۞";
+      position: absolute;
+      left: 50%;
+      bottom: -15px;
+      transform: translateX(-50%);
+      z-index: 2;
+      padding: 0 12px;
+      color: #e4c15e;
+      background: #0c1b30;
+      font-size: 21px;
+      line-height: 1.1;
+      text-shadow: 0 0 14px rgba(212,175,55,.42);
+    }
+    #page-home .hero-date {
+      color: #e4c66d;
+      letter-spacing: .2px;
+      margin-bottom: 8px;
+    }
+    #page-home .hero-label {
+      color: #c5d0df;
+    }
+    #page-home #nextName {
+      color: #f0d98e;
+      text-shadow: 0 2px 15px rgba(212,175,55,.18);
+    }
+    #page-home #nextTime {
+      color: #f2d47a;
+      text-shadow: 0 0 12px rgba(240,204,99,.25), 0 0 30px rgba(212,175,55,.16);
+    }
+    #page-home .home-card {
+      min-height: 76px;
+      border-radius: 15px;
+      padding: 17px 19px;
+      box-shadow: 0 9px 24px rgba(0,0,0,.19), inset 0 1px 0 rgba(255,239,190,.08);
+    }
+    #page-home .home-card strong {
+      color: #efd27b;
+    }
+    #page-home .ayah-card {
+      position: relative;
+      padding: 24px 20px 17px;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    #page-home .ayah-card::before,
+    #page-home .ayah-card::after {
+      content: "✧";
+      position: absolute;
+      top: 12px;
+      color: rgba(224,190,91,.58);
+      font-size: 19px;
+      pointer-events: none;
+    }
+    #page-home .ayah-card::before { right: 13px; }
+    #page-home .ayah-card::after { left: 13px; }
+    #page-home .ayah-label {
+      color: #e7c96f;
+      border-color: rgba(212,175,55,.32);
+      background: rgba(212,175,55,.09);
+    }
+    #page-home #ayahText {
+      color: #f2eee2;
+      text-shadow: 0 2px 16px rgba(0,0,0,.22);
+    }
+    #page-home .ayah-foot {
+      border-top: 1px solid rgba(212,175,55,.13);
+      padding-top: 8px;
+    }
+    .bottom-nav {
+      border-color: rgba(212,175,55,.26);
+      background: linear-gradient(135deg, rgba(22,39,62,.91), rgba(5,15,29,.94));
+      box-shadow: 0 14px 38px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,239,190,.12);
+    }
+    .nav-btn.active {
+      color: #f3d982;
+      background: linear-gradient(145deg, rgba(212,175,55,.17), rgba(212,175,55,.035));
+      border-color: rgba(212,175,55,.2);
+    }
+    @media (max-width: 420px) {
+      #page-home { padding-top: 15px; }
+      #page-home .hero { padding: 19px 14px 17px; min-height: 164px; }
+      #page-home .ayah-card { padding: 21px 15px 14px; }
+    }
+  </style>
+
 </body>
 </html>
