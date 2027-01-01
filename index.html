@@ -1147,5 +1147,233 @@
       #nextTime { font-size: 3.05rem; letter-spacing: -2px; }
     }
   </style>
+
+  <style>
+    /* Unified Al-Radwan visual refinement: navy, gold, restrained glass */
+    :root {
+      --gold-soft: #ead18a;
+      --line-soft: rgba(212,175,55,.19);
+      --glass: rgba(19,37,66,.72);
+      --shadow-deep: 0 16px 38px rgba(0,0,0,.24);
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(42,70,111,.34), transparent 48%),
+        radial-gradient(ellipse at 100% 45%, rgba(212,175,55,.035), transparent 38%),
+        var(--bg);
+      letter-spacing: 0;
+    }
+    header {
+      border-bottom: 1px solid rgba(212,175,55,.17);
+      background: rgba(8,16,30,.78);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      backdrop-filter: blur(20px) saturate(135%);
+      box-shadow: 0 8px 26px rgba(0,0,0,.12);
+    }
+    .brand h1 {
+      text-shadow: 0 2px 18px rgba(212,175,55,.14);
+    }
+    .brand-en {
+      color: rgba(234,209,138,.78);
+      letter-spacing: .19em;
+      font-size: .68rem;
+      line-height: 1.5;
+    }
+    main {
+      padding-top: 22px;
+      padding-bottom: 26px;
+    }
+    section {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(22,42,72,.92), rgba(11,25,45,.96));
+      border: 1px solid rgba(212,175,55,.17);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035);
+      padding: 19px;
+    }
+    section h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold-soft);
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      margin-bottom: 17px;
+    }
+    section h2::before {
+      content: "";
+      width: 3px;
+      height: 1.15em;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #f3dc98, #a98225);
+      box-shadow: 0 0 12px rgba(212,175,55,.22);
+    }
+    .hero {
+      background:
+        radial-gradient(ellipse at 85% 0%, rgba(212,175,55,.11), transparent 46%),
+        linear-gradient(145deg, rgba(25,47,79,.98), rgba(10,23,42,.98));
+      border: 1px solid rgba(226,190,91,.34);
+      box-shadow: 0 18px 38px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.07);
+    }
+    .hero-date { color: rgba(234,209,138,.88); letter-spacing: .02em; }
+    .hero-label { color: #aebdd0; }
+    #nextName { color: #f0d990; text-shadow: 0 3px 18px rgba(212,175,55,.12); }
+    #nextLeft { font-size: .86rem; }
+    .home-card, .ayah-card, .hadith, .prayer-card {
+      background: linear-gradient(145deg, rgba(23,43,72,.96), rgba(13,28,49,.98));
+      border: 1px solid rgba(212,175,55,.17);
+      box-shadow: 0 10px 25px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .home-card {
+      min-height: 70px;
+      border-radius: 17px;
+      padding: 17px 18px;
+    }
+    .home-card span { color: #d7e0ec; }
+    .home-card strong { color: var(--gold-soft); }
+    .ayah-card { position: relative; overflow: hidden; }
+    .ayah-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 18% auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(234,209,138,.48), transparent);
+    }
+    .ayah-label { color: var(--gold-soft); }
+    #ayahText { color: #f4f0e5; }
+    .ayah-foot { gap: 10px; }
+    .surah-list {
+      gap: 8px;
+      background: transparent;
+      overflow: visible;
+    }
+    .surah-item, .surah-item:last-child {
+      position: relative;
+      background: linear-gradient(115deg, rgba(22,42,70,.94), rgba(12,27,48,.96));
+      border: 1px solid rgba(212,175,55,.13);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .surah-num {
+      width: 35px;
+      height: 35px;
+      border: 1px solid rgba(212,175,55,.22);
+      background: linear-gradient(145deg, rgba(212,175,55,.17), rgba(212,175,55,.055));
+      color: var(--gold-soft);
+    }
+    .surah-item strong { color: #f0e8d4; }
+    .chev { color: rgba(234,209,138,.7); }
+    .hadith {
+      position: relative;
+      padding: 19px 18px;
+      border-inline-start: 2px solid rgba(212,175,55,.68);
+      border-radius: 15px;
+    }
+    .hadith .badge {
+      color: var(--gold-soft);
+      background: rgba(212,175,55,.1);
+      border: 1px solid rgba(212,175,55,.2);
+    }
+    .hadith-meta { line-height: 1.9; }
+    .prayer-grid { gap: 11px; }
+    .prayer-card {
+      min-height: 88px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(26,48,79,.94), rgba(12,27,48,.98));
+    }
+    .prayer-card .name { color: #b8c5d5; }
+    .prayer-card .time { color: var(--gold-soft); font-size: 1.3rem; }
+    .compass {
+      border-color: rgba(212,175,55,.55);
+      background:
+        radial-gradient(circle, rgba(212,175,55,.07), transparent 62%),
+        linear-gradient(145deg, rgba(22,42,70,.98), rgba(9,22,40,.98));
+      box-shadow: 0 12px 30px rgba(0,0,0,.2), inset 0 0 24px rgba(212,175,55,.035);
+    }
+    select, input {
+      min-height: 48px;
+      color: #edf2f8;
+      background: rgba(7,18,34,.72);
+      border: 1px solid rgba(186,203,225,.17);
+      border-radius: 13px;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,.14);
+    }
+    select:focus, input:focus {
+      border-color: rgba(212,175,55,.58);
+      box-shadow: 0 0 0 3px rgba(212,175,55,.09);
+    }
+    input::placeholder { color: rgba(182,196,214,.58); }
+    button:not(.nav-btn):not(.link) {
+      min-height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #e4c66e, #c49a32);
+      border: 1px solid rgba(255,231,165,.32);
+      color: #101b2c;
+      box-shadow: 0 6px 16px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.25);
+      transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+    }
+    button.secondary {
+      color: var(--gold-soft) !important;
+      background: linear-gradient(145deg, rgba(24,44,72,.98), rgba(10,24,43,.98)) !important;
+      border: 1px solid rgba(212,175,55,.25) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+    }
+    button.link {
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+    audio {
+      accent-color: var(--gold);
+      border-radius: 14px;
+    }
+    .mushaf-page-wrap {
+      border: 1px solid rgba(212,175,55,.55);
+      border-radius: 16px;
+      box-shadow: 0 12px 28px rgba(0,0,0,.22);
+    }
+    .page-info { color: var(--gold-soft); }
+    .bottom-nav {
+      border-color: rgba(226,236,255,.2);
+      background: linear-gradient(135deg, rgba(28,48,76,.76), rgba(7,17,33,.86));
+      box-shadow: 0 15px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.16);
+    }
+    .nav-btn { font-weight: 500; }
+    .nav-btn.active {
+      color: #f4dc9b;
+      background: linear-gradient(145deg, rgba(212,175,55,.17), rgba(212,175,55,.045));
+    }
+    @media (hover: hover) {
+      .surah-item:hover {
+        transform: translateY(-2px);
+        border-color: rgba(212,175,55,.38);
+        box-shadow: 0 10px 22px rgba(0,0,0,.18);
+      }
+      button:not(.nav-btn):not(.link):hover {
+        filter: brightness(1.055);
+        box-shadow: 0 9px 20px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.3);
+      }
+    }
+    button:not(.nav-btn):not(.link):active { transform: scale(.985); }
+    @media (min-width: 720px) {
+      main { padding-top: 28px; }
+      #page-home { max-width: 680px; }
+      .surah-list { gap: 10px; }
+      section { padding: 23px; }
+    }
+    @media (max-width: 420px) {
+      section { padding: 16px 14px; border-radius: 17px; }
+      section h2 { font-size: 1.08rem; }
+      .surah-item, .surah-item:last-child { padding: 12px 11px; }
+      .bottom-nav { border-radius: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .surah-item, button { transition: none !important; }
+    }
+  </style>
+
 </body>
 </html>
