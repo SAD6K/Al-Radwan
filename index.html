@@ -510,7 +510,14 @@
 
     function openPage(pageKey) {
       pages.forEach(p => p.classList.toggle("active", p.id === "page-" + pageKey));
-      navButtons.forEach(b => b.classList.toggle("active", b.dataset.page === pageKey));
+      navButtons.forEach(b => {
+        b.classList.toggle("active", b.dataset.page === pageKey);
+        if (b.dataset.page === pageKey) {
+          b.classList.remove("is-glowing");
+          void b.offsetWidth;
+          b.classList.add("is-glowing");
+        }
+      });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     navButtons.forEach(btn => btn.addEventListener("click", () => openPage(btn.dataset.page)));
@@ -1050,5 +1057,64 @@
     }
   </style>
 
+
+  <style>
+    /* Liquid Glass bottom navigation */
+    .bottom-nav {
+      isolation: isolate;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      padding: 8px;
+      border: 1px solid rgba(226, 236, 255, .16);
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(28, 48, 76, .78), rgba(7, 17, 33, .84));
+      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      backdrop-filter: blur(24px) saturate(155%);
+      box-shadow: 0 12px 34px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.13);
+    }
+    .bottom-nav::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(115deg, rgba(255,255,255,.075), transparent 38%, rgba(212,175,55,.045));
+    }
+    .nav-btn {
+      position: relative;
+      min-width: 0;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      padding: 8px 3px;
+      color: rgba(220,230,244,.72);
+      -webkit-tap-highlight-color: transparent;
+      transition: color .25s ease, background .25s ease, border-color .25s ease;
+    }
+    .nav-btn.active {
+      color: #f2d77e;
+      background: linear-gradient(145deg, rgba(212,175,55,.15), rgba(212,175,55,.045));
+      border-color: rgba(212,175,55,.13);
+      text-shadow: 0 0 12px rgba(212,175,55,.22);
+    }
+    .nav-btn.active .icon svg {
+      filter: drop-shadow(0 0 5px rgba(212,175,55,.32));
+    }
+    .nav-btn.is-glowing {
+      animation: nav-glass-flash .72s ease-out both;
+    }
+    @keyframes nav-glass-flash {
+      0% { background: rgba(212,175,55,.34); border-color: rgba(255,226,139,.55); box-shadow: 0 0 0 rgba(212,175,55,0); }
+      38% { background: rgba(212,175,55,.19); border-color: rgba(255,226,139,.32); box-shadow: 0 0 20px rgba(212,175,55,.2), inset 0 0 12px rgba(255,231,165,.08); }
+      100% { background: rgba(212,175,55,.045); border-color: rgba(212,175,55,.13); box-shadow: 0 0 0 rgba(212,175,55,0); }
+    }
+    @media (min-width: 720px) {
+      .bottom-nav { left: 50%; right: auto; width: min(520px, calc(100% - 32px)); transform: translateX(-50%); padding-inline: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-btn, .nav-btn.is-glowing { animation: none; transition: none; }
+    }
+  </style>
 </body>
 </html>
