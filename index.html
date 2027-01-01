@@ -115,6 +115,14 @@
       display: inline-block; padding: 2px 10px; border-radius: 999px;
       font-size: 0.78rem; background: rgba(212,175,55,.18); color: var(--gold); margin-bottom: 6px;
     }
+    .badge.grade-correct {
+      background: rgba(46, 204, 113, .16);
+      color: #2ecc71;
+    }
+    .badge.grade-weak {
+      background: rgba(231, 76, 60, .16);
+      color: #ff5b52;
+    }
     .hadith-meta { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
 
     .prayer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
@@ -921,6 +929,11 @@
         const badge = document.createElement("span");
         badge.className = "badge";
         badge.textContent = h.grade || "غير محدد";
+        if (h.grade === "صحيح" || h.grade === "صحيح الإسناد") {
+          badge.classList.add("grade-correct");
+        } else if (h.grade === "ضعيف" || h.grade === "ضعيف الإسناد" || h.grade === "موضوع") {
+          badge.classList.add("grade-weak");
+        }
         card.append(badge);
         if (h.title) {
           const title = document.createElement("div");
