@@ -318,6 +318,38 @@
     .brand small { margin-top: 1px; }
   </style>
 
+
+  <style id="features-style">
+    .feature-intro,.feature-note { color:var(--muted); font-size:.9rem; }
+    .feature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .feature-tile { min-height:125px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:5px; padding:16px; text-align:right; color:var(--text); background:linear-gradient(145deg,rgba(26,48,77,.98),rgba(8,21,39,.98)); border:1px solid rgba(212,175,55,.27); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.15); }
+    .feature-tile span { font-size:1.55rem; }
+    .feature-tile strong { color:#efd27b; font-size:1rem; }
+    .feature-tile small { color:var(--muted); font-size:.78rem; font-weight:400; }
+    .feature-panel,.tafsir-result { padding:18px; border:1px solid rgba(212,175,55,.28); border-radius:18px; background:linear-gradient(145deg,rgba(24,46,74,.98),rgba(8,20,37,.99)); box-shadow:0 12px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06); }
+    .tasbih-counter-wrap { text-align:center; padding:18px 0; }
+    .tasbih-label { color:#efd27b; font-family:Amiri,serif; font-size:1.35rem; margin-bottom:12px; }
+    .tasbih-bead { width:210px; height:210px; max-width:70vw; border-radius:50%; margin:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#f4df9c; background:radial-gradient(circle at 35% 25%,#294568,#0b1a2e 68%); border:2px solid #d4af37; box-shadow:0 0 0 8px rgba(212,175,55,.06),0 0 35px rgba(212,175,55,.14),inset 0 2px 18px rgba(255,255,255,.08); }
+    .tasbih-bead span { font:700 3.2rem Inter,Arial,sans-serif; direction:ltr; }
+    .tasbih-bead small { color:#c8d2df; font-size:.8rem; }
+    .tasbih-target { color:var(--muted); margin-top:14px; }
+    .feature-stack { display:grid; gap:10px; }
+    .feature-item { padding:14px; border-radius:14px; border:1px solid rgba(212,175,55,.2); background:rgba(7,19,35,.58); }
+    .feature-item p { margin:5px 0; font-family:Amiri,serif; font-size:1.15rem; line-height:2; }
+    .feature-item small { color:var(--muted); }
+    .feature-item button { margin-top:8px; }
+    .feature-subtitle { color:#e7c96f; font-size:1rem; margin:18px 0 9px; }
+    .tafsir-verse { font-family:Amiri,serif; font-size:1.45rem; line-height:2.1; color:#f2e7c5; }
+    .tafsir-text { white-space:pre-wrap; line-height:2; }
+    .wird-progress { padding:17px; margin:16px 0; border:1px solid rgba(212,175,55,.23); border-radius:14px; background:rgba(7,19,35,.55); }
+    .wird-progress-head { display:flex; justify-content:space-between; gap:10px; color:var(--muted); }
+    .wird-progress-head strong { color:#efd27b; }
+    .wird-track { height:10px; margin-top:13px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.1); }
+    .wird-track span { display:block; height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,#a77b20,#f1d77d); transition:width .25s ease; }
+    @media(max-width:420px){.feature-grid{gap:8px}.feature-tile{padding:13px;min-height:118px}.tasbih-bead{width:190px;height:190px}}
+    @media(prefers-reduced-motion:reduce){.wird-track span{transition:none}}
+  </style>
+
 </head>
 <body>
   <header>
@@ -494,14 +526,127 @@
         </div>
       </section>
     </div>
+
+    <div id="page-more" class="page">
+      <section>
+        <h2>المزيد من الأقسام</h2>
+        <p class="feature-intro">أدوات تعينك على الذكر والقراءة والمتابعة، بتصميم الرضوان الملكي.</p>
+        <div class="feature-grid">
+          <button class="feature-tile" data-open-page="hadith"><span>📜</span><strong>الأحاديث النبوية</strong><small>تصفح وابحث في الموسوعة</small></button>
+          <button class="feature-tile" data-open-page="tasbih"><span>📿</span><strong>المسبحة الإلكترونية</strong><small>عداد ذكر قابل للتخصيص</small></button>
+          <button class="feature-tile" data-open-page="adhkar"><span>🌙</span><strong>الأذكار</strong><small>أذكار الصباح والمساء وغيرها</small></button>
+          <button class="feature-tile" data-open-page="library"><span>📚</span><strong>مكتبتي</strong><small>صفحات وآيات محفوظة</small></button>
+          <button class="feature-tile" data-open-page="tafsir"><span>📖</span><strong>التفسير</strong><small>تفسير ميسر للآيات</small></button>
+          <button class="feature-tile" data-open-page="wird"><span>✨</span><strong>الورد اليومي</strong><small>هدف ومتابعة الإنجاز</small></button>
+        </div>
+      </section>
+    </div>
+
+    <div id="page-tasbih" class="page">
+      <section class="feature-panel tasbih-panel">
+        <h2>المسبحة الإلكترونية</h2>
+        <p class="feature-intro">اختر الذكر، ثم اضغط على المسبحة لتسجيل كل تسبيحة.</p>
+        <select id="tasbihPreset" aria-label="اختر الذكر">
+          <option>سبحان الله</option><option>الحمد لله</option><option>الله أكبر</option>
+          <option>لا إله إلا الله</option><option>أستغفر الله</option><option>سبحان الله وبحمده</option>
+          <option value="custom">ذكر مخصص</option>
+        </select>
+        <input id="tasbihCustom" type="text" maxlength="100" placeholder="اكتب الذكر الذي تريده" hidden />
+        <div class="tasbih-counter-wrap">
+          <div class="tasbih-label" id="tasbihLabel">سبحان الله</div>
+          <button id="tasbihTap" class="tasbih-bead" type="button" aria-label="زيادة عداد التسبيح">
+            <span id="tasbihCount">0</span><small>اضغط للتسبيح</small>
+          </button>
+          <div class="tasbih-target">الهدف: <span id="tasbihTargetText">33</span></div>
+        </div>
+        <div class="row">
+          <label for="tasbihTarget">الهدف لكل جلسة</label>
+          <input id="tasbihTarget" type="number" min="1" max="10000" value="33" />
+        </div>
+        <div class="btn-row">
+          <button id="tasbihReset" class="secondary" type="button">تصفير العداد</button>
+          <button id="tasbihUndo" class="secondary" type="button">تراجع عن آخر ضغطة</button>
+        </div>
+        <p id="tasbihMessage" class="feature-note" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div id="page-adhkar" class="page">
+      <section>
+        <h2>الأذكار</h2>
+        <div class="row">
+          <select id="adhkarCategory">
+            <option value="morning">أذكار الصباح</option><option value="evening">أذكار المساء</option>
+            <option value="sleep">أذكار النوم</option><option value="afterPrayer">أذكار بعد الصلاة</option>
+          </select>
+        </div>
+        <div id="adhkarList" class="feature-stack"></div>
+        <button id="adhkarReset" class="secondary" type="button">إعادة عدّادات هذا القسم</button>
+        <p class="feature-note">تُعرض الأذكار مع مراجع مختصرة، ويمكن مراجعة نصوصها ومصادرها قبل اعتمادها في الاستخدام التعبدي.</p>
+      </section>
+    </div>
+
+    <div id="page-library" class="page">
+      <section>
+        <h2>مكتبتي</h2>
+        <p class="feature-intro">كل ما تحفظه هنا يبقى على هذا الجهاز والمتصفح.</p>
+        <h3 class="feature-subtitle">صفحات المصحف</h3>
+        <div id="savedPages" class="feature-stack"></div>
+        <h3 class="feature-subtitle">الآيات المفضلة</h3>
+        <div id="savedAyahs" class="feature-stack"></div>
+        <p id="libraryEmpty" class="feature-note" hidden>لم تحفظ أي صفحات أو آيات بعد.</p>
+      </section>
+    </div>
+
+    <div id="page-tafsir" class="page">
+      <section>
+        <h2>التفسير الميسر</h2>
+        <p class="feature-intro">اختر السورة ورقم الآية لعرض نص الآية وتفسيرها من مصدر إلكتروني خارجي.</p>
+        <div class="row">
+          <select id="tafsirSurah"></select>
+          <input id="tafsirAyah" type="number" min="1" value="1" placeholder="رقم الآية" />
+          <button id="tafsirLoad" type="button">عرض التفسير</button>
+        </div>
+        <article class="tafsir-result">
+          <div id="tafsirReference" class="badge">لم يتم اختيار آية</div>
+          <p id="tafsirVerse" class="tafsir-verse"></p>
+          <h3 class="feature-subtitle">التفسير</h3>
+          <p id="tafsirText" class="tafsir-text">اختر آية ثم اضغط «عرض التفسير».</p>
+          <button id="tafsirSave" class="secondary" type="button" hidden>حفظ الآية في مكتبتي</button>
+          <p class="feature-note">المصدر: خدمة AlQuran Cloud، إصدار التفسير الميسر. قد يتطلب العرض اتصالاً بالإنترنت.</p>
+        </article>
+      </section>
+    </div>
+
+    <div id="page-wird" class="page">
+      <section>
+        <h2>الورد اليومي</h2>
+        <p class="feature-intro">ضع هدفاً واقعياً لقراءتك، وسجّل تقدمك بنفسك.</p>
+        <div class="row">
+          <label for="wirdGoal">هدفي اليومي بالصفحات</label>
+          <input id="wirdGoal" type="number" min="1" max="100" value="2" />
+          <button id="wirdSaveGoal" type="button">حفظ الهدف</button>
+        </div>
+        <div class="wird-progress">
+          <div class="wird-progress-head"><span>إنجاز اليوم</span><strong id="wirdProgressText">0 / 2 صفحة</strong></div>
+          <div class="wird-track"><span id="wirdProgressBar"></span></div>
+        </div>
+        <div class="btn-row">
+          <button id="wirdAdd" type="button">أتممت صفحة</button>
+          <button id="wirdUndo" class="secondary" type="button">تراجع</button>
+        </div>
+        <p id="wirdMessage" class="feature-note" aria-live="polite"></p>
+        <div class="hadith-meta">يُعاد عدّ الإنجاز تلقائياً مع بداية يوم جديد حسب تاريخ الجهاز.</div>
+      </section>
+    </div>
   </main>
 
   <nav class="bottom-nav" aria-label="الأقسام الرئيسية">
     <button class="nav-btn active" data-page="home"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.500M5 9v11h5v-6h4v6h5V9"/></svg></span><span>الرئيسية</span></button>
     <button class="nav-btn" data-page="quran"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4.5 7 4 3 4.5v14c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.5-7 0-9 1.500zM12 6v14"/></svg></span><span>المصحف</span></button>
     <button class="nav-btn" data-page="audio"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span><span>الاستماع</span></button>
-    <button class="nav-btn" data-page="hadith"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14.500 5l3.800-1 3 15.500-3.800 1z"/></svg></span><span>الأحاديث</span></button>
     <button class="nav-btn" data-page="prayer"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>الصلاة</span></button>
+    <button class="nav-btn" data-page="more"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span><span>المزيد</span></button>
   </nav>
 
   <script>
@@ -1297,5 +1442,6 @@
     }
   </style>
 
+  <script src="features.js" defer></script>
 </body>
 </html>
