@@ -980,5 +980,75 @@
       });
     })();
   </script>
+
+  <style>
+    /* توحيد بطاقات الهوية البصرية */
+    .hero, .home-card, .ayah-card, .prayer-card, .hadith {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(28,51,82,.96), rgba(13,28,49,.98));
+      border: 1px solid rgba(212,175,55,.22);
+      box-shadow: 0 10px 26px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .hero {
+      border-color: rgba(212,175,55,.38);
+      box-shadow: 0 14px 30px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .home-card {
+      min-height: 76px;
+      border-radius: 16px;
+      text-align: start;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .home-card strong {
+      font-family: Amiri, "Traditional Arabic", serif;
+      font-size: 1.15rem;
+    }
+    .ayah-card {
+      border-radius: 18px;
+      border-color: rgba(212,175,55,.3);
+      padding: 24px 20px 14px;
+    }
+    .ayah-label {
+      display: inline-block;
+      padding: 4px 13px;
+      border: 1px solid rgba(212,175,55,.24);
+      border-radius: 999px;
+      background: rgba(212,175,55,.08);
+    }
+    .prayer-card {
+      border-radius: 15px;
+      padding: 15px 12px;
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .prayer-card .time {
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 12px rgba(212,175,55,.12);
+    }
+    .hadith {
+      border-radius: 16px;
+      border-inline-start: 2px solid rgba(212,175,55,.62);
+    }
+    .home-card:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+    @media (hover: hover) {
+      .home-card:hover, .prayer-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(212,175,55,.48);
+        box-shadow: 0 13px 28px rgba(0,0,0,.22);
+      }
+    }
+    @media (max-width: 420px) {
+      .hero { padding: 18px 16px; }
+      .ayah-card { padding: 20px 14px 12px; }
+      .prayer-card { padding: 13px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .home-card, .prayer-card { transition: none; }
+    }
+  </style>
+
 </body>
 </html>
