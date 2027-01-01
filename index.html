@@ -656,11 +656,12 @@
 
     function openPage(pageKey) {
       pages.forEach(p => p.classList.toggle("active", p.id === "page-" + pageKey));
+      const navPage = document.querySelector('.nav-btn[data-page="' + pageKey + '"]') ? pageKey : "more";
       navButtons.forEach(b => {
         b.classList.remove("is-glowing");
-        b.classList.toggle("active", b.dataset.page === pageKey);
+        b.classList.toggle("active", b.dataset.page === navPage);
       });
-      const selectedButton = document.querySelector('.nav-btn[data-page="' + pageKey + '"]');
+      const selectedButton = document.querySelector('.nav-btn[data-page="' + navPage + '"]');
       if (selectedButton) {
         void selectedButton.offsetWidth;
         selectedButton.classList.add("is-glowing");
