@@ -878,28 +878,45 @@
       openPage("quran");
       document.getElementById("indexView").style.display = "none";
       document.getElementById("mushafView").style.display = "block";
-      showMushafPage(page);
+      let savedSurah = 0;
+      try { savedSurah = Number(localStorage.getItem("radwan_mushaf_surah")) || 0; } catch {}
+      if (savedSurah && (surahStartPages[savedSurah - 1] || 1) === Number(page)) {
+        showMushafSurah(savedSurah);
+      } else {
+        showMushafPage(page);
+      }
     }
 
     function updateResume() {
-      let page = 0;
-      try { page = Number(localStorage.getItem("radwan_mushaf_page")) || 0; } catch {}
-      const label = page ? `صفحة ${page} · ${surahsOnPage(page)}` : "سورة الفاتحة";
+      let page = 0, surah = 0;
+      try {
+        page = Number(localStorage.getItem("radwan_mushaf_page")) || 0;
+        surah = Number(localStorage.getItem("radwan_mushaf_surah")) || 0;
+      } catch {}
+      const label = page ? (surah ? allSurahs[surah - 1].name : `صفحة ${page}`) : "سورة الفاتحة";
       const btn = document.getElementById("resumeBtn");
       btn.hidden = !page;
-      btn.onclick = () => goToPage(page);
+      btn.onclick = () => {
+        openPage("quran");
+        document.getElementById("indexView").style.display = "none";
+        document.getElementById("mushafView").style.display = "block";
+        if (surah) showMushafSurah(surah); else goToPage(page);
+      };
       document.getElementById("resumeText").textContent = label;
       document.getElementById("homeResumeTitle").textContent = page ? "تابع القراءة" : "ابدأ القراءة";
       document.getElementById("homeResumeText").textContent = label;
-      document.getElementById("homeResume").onclick = () => goToPage(page || 1);
+      document.getElementById("homeResume").onclick = () => {
+        openPage("quran");
+        document.getElementById("indexView").style.display = "none";
+        document.getElementById("mushafView").style.display = "block";
+        showMushafSurah(surah || 1);
+      };
     }
 
     function openMushaf(surahNumber) {
-      const s = allSurahs.find(x => x.number === surahNumber);
       document.getElementById("indexView").style.display = "none";
       document.getElementById("mushafView").style.display = "block";
-      document.getElementById("currentSurahTitle").textContent = s ? s.name : "";
-      showMushafPage(surahStartPages[surahNumber - 1] || 1);
+      showMushafSurah(surahNumber);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
