@@ -136,11 +136,22 @@ export default {
               : "";
 
       if (!answer.trim()) {
+        console.error("Radwan AI returned an empty or unrecognized response", {
+          resultType: typeof result,
+          resultKeys: result && typeof result === "object" ? Object.keys(result) : [],
+          choicesType: typeof result?.choices,
+          firstChoiceKeys: result?.choices?.[0] && typeof result.choices[0] === "object" ? Object.keys(result.choices[0]) : []
+        });
         return json({ error: "لم أتمكن من تجهيز إجابة الآن. حاول مجدداً." }, 502, origin);
       }
 
       return json({ answer: answer.trim() }, 200, origin);
     } catch (error) {
+      console.error("Radwan AI.run failed", {
+        name: String(error?.name || "Error"),
+        message: String(error?.message || error || "Unknown error"),
+        stack: String(error?.stack || "").slice(0, 3000)
+      });
       const message = String(error?.message || "");
       if (/limit|quota|neuron|billing|capacity/i.test(message)) {
         return json({
