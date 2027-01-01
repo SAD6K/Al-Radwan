@@ -817,14 +817,15 @@
         let data = quranSurahCache.get(number);
         if (!data) {
           const path = `quran/surahs/${padded}.json`;
+          const cacheUrl = new URL(path, window.location.href).href;
           let response = null;
           if ("caches" in window) {
             try {
               const box = await caches.open("radwan-quran-v1");
-              response = await box.match(path);
+              response = await box.match(cacheUrl);
               if (!response) {
                 response = await fetch(path, { cache: "force-cache" });
-                if (response.ok) await box.put(path, response.clone());
+                if (response.ok) await box.put(cacheUrl, response.clone());
               }
             } catch {
               response = await fetch(path, { cache: "force-cache" });
