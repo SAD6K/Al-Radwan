@@ -927,10 +927,27 @@
         }
         const body = document.createElement("div");
         body.textContent = h.text || "";
+        const gradeMeta = document.createElement("div");
+        gradeMeta.className = "hadith-meta";
+        if (h.gradeDetail || h.gradeSource) {
+          gradeMeta.textContent = "تفصيل الحكم: " + (h.gradeDetail || h.grade || "غير محدد")
+            + " • مصدر الحكم: " + (h.gradeSource || "غير مذكور");
+        }
         const meta = document.createElement("div");
         meta.className = "hadith-meta";
         meta.textContent = "الراوي: " + (h.narrator || "—") + " • المصدر: " + (h.source || "—");
-        card.append(body, meta);
+        card.append(body);
+        if (gradeMeta.textContent) card.append(gradeMeta);
+        card.append(meta);
+        if (typeof h.sourceUrl === "string" && /^https:\/\/sunnah\\.com\//.test(h.sourceUrl)) {
+          const sourceLink = document.createElement("a");
+          sourceLink.href = h.sourceUrl;
+          sourceLink.target = "_blank";
+          sourceLink.rel = "noopener noreferrer";
+          sourceLink.textContent = "فتح مصدر الحديث";
+          sourceLink.style.cssText = "display:inline-block;margin-top:8px;color:var(--gold);font-size:.85rem;";
+          card.append(sourceLink);
+        }
         box.append(card);
       });
       if (!list.length) box.textContent = "لا توجد أحاديث مطابقة.";
