@@ -488,7 +488,7 @@
         <h3>البحث في الموسوعة الحديثية الموسّعة</h3>
         <p class="feature-note">اكتب كلمات من الحديث للبحث في مصادر متعددة. تُعرض الأحكام عند طلب تفاصيل الرواية، مع اسم العالم وكتابه عند توفرهما. لا يعني غياب الحكم أن الحديث ضعيف أو موضوع.</p>
         <div class="row">
-          <input id="hadithApiSearch" type="search" placeholder="مثال: إنما الأعمال بالنيات..." />
+          <input id="hadithApiSearch" type="search" value="قال رسول الله" placeholder="ابحث بكلمات من الحديث أو موضوعه..." />
           <button id="hadithApiSearchBtn" type="button">بحث</button>
         </div>
         <div id="hadithApiStatus" class="feature-note" aria-live="polite">اكتب عبارة من الحديث ثم اضغط بحث.</div>
@@ -1074,6 +1074,7 @@
     });
     apiPrev.addEventListener("click", () => { if (hadithApiPage > 1) searchHadithEncyclopedia(hadithApiPage - 1); });
     apiNext.addEventListener("click", () => { if (hadithApiPage < hadithApiLastPage) searchHadithEncyclopedia(hadithApiPage + 1); });
+    searchHadithEncyclopedia(1);
 
     const syriaCoords = {
       "Damascus": [33.5138, 36.2765], "Aleppo": [36.2021, 37.1343], "Homs": [34.7324, 36.7137],
