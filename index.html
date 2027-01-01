@@ -96,15 +96,34 @@
       width: 100%; max-width: 480px; height: auto; border-radius: 8px; display: block;
     }
     .fallback-text {
-      display: none;
-      text-align: right;
+      display: block;
+      text-align: justify;
+      text-align-last: right;
       padding: 14px;
-      font-family: "Traditional Arabic", "Scheherazade New", Tahoma, Arial, sans-serif;
-      font-size: 1.35rem;
-      line-height: 2.2;
-      color: #0b1628;
+      font-family: Amiri, "Traditional Arabic", Tahoma, Arial, sans-serif;
+      font-size: clamp(1.35rem, 3.8vw, 1.85rem);
+      line-height: 2.45;
+      color: #17243a;
       width: 100%;
+      direction: rtl;
     }
+    .quran-text-wrap { align-items: stretch; justify-content: flex-start; }
+    .quran-ayah { white-space: normal; }
+    .quran-ayah-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.8em;
+      height: 1.8em;
+      margin: 0 .22em;
+      color: #8a6d1b;
+      font-family: Amiri, serif;
+      font-size: .78em;
+      border: 1px solid rgba(138,109,27,.45);
+      border-radius: 50%;
+      vertical-align: middle;
+    }
+    .quran-loading { color: #17243a; text-align: center; padding: 24px 8px; font-size: 1rem; }
     .page-info { color: var(--gold); font-weight: bold; margin: 6px 0; font-size: 0.95rem; }
 
     .hadith {
@@ -442,15 +461,14 @@
       <section id="mushafView" class="mushaf-viewer" style="display:none;">
         <button id="backToIndexBtn" class="secondary" style="margin-bottom:10px;">← العودة لفهرس السور</button>
         <h2 id="currentSurahTitle" style="margin-bottom:4px;"></h2>
-        <div id="pageIndicator" class="page-info">صفحة 1 من 604</div>
-        <button id="saveCurrentPage" class="secondary" type="button" style="margin:8px 0;">حفظ الصفحة في مكتبتي ☆</button>
-        <div class="mushaf-page-wrap">
-          <img id="mushafImg" src="" alt="صفحة المصحف" />
-          <div id="mushafFallbackText" class="fallback-text"></div>
+        <div id="pageIndicator" class="page-info">السورة 1 من 114</div>
+        <button id="saveCurrentPage" class="secondary" type="button" style="margin:8px 0;">حفظ السورة في مكتبتي ☆</button>
+        <div class="mushaf-page-wrap quran-text-wrap">
+          <div id="mushafFallbackText" class="fallback-text" style="display:block;"></div>
         </div>
         <div class="btn-row">
-          <button id="nextPageBtn">الصفحة التالية ←</button>
-          <button id="prevPageBtn" class="secondary">→ الصفحة السابقة</button>
+          <button id="nextPageBtn" type="button">السورة التالية ←</button>
+          <button id="prevPageBtn" class="secondary" type="button">→ السورة السابقة</button>
         </div>
       </section>
     </div>
@@ -770,56 +788,80 @@
     }
     document.getElementById("quranSearch").addEventListener("input", renderSurahIndex);
 
+    let currentSurahNum = 1;
+    const quranSurahCache = new Map();
+
     function showMushafPage(pageNum) {
-      currentPageNum = Math.max(1, Math.min(604, pageNum));
-      const padded = String(currentPageNum).padStart(3, "0");
-      const img = document.getElementById("mushafImg");
+      const safePage = Math.max(1, Math.min(604, Number(pageNum) || 1));
+      let surahNumber = 1;
+      for (let i = 0; i < surahStartPages.length; i++) {
+        if (surahStartPages[i] <= safePage) surahNumber = i + 1;
+        else break;
+      }
+      showMushafSurah(surahNumber);
+    }
+
+    async function showMushafSurah(surahNumber) {
+      const number = Math.max(1, Math.min(114, Number(surahNumber) || 1));
+      const padded = String(number).padStart(3, "0");
       const fallback = document.getElementById("mushafFallbackText");
       const indicator = document.getElementById("pageIndicator");
-
-      fallback.style.display = "none";
-      img.style.display = "block";
-      indicator.textContent = `صفحة ${currentPageNum} من 604`;
-      document.getElementById("currentSurahTitle").textContent = surahsOnPage(currentPageNum);
-
-      const sources = [
-        `https://cdn.islamic.network/quran/images/high-resolution/${currentPageNum}.png`,
-        `https://www.everyayah.com/data/QuranPages/page${padded}.png`,
-        `https://quran.com/images/quran_page_${currentPageNum}.png`,
-        `https://www.searchtruth.com/quran/images/images1/page${padded}.gif`
-      ];
-
-      let idx = 0;
-      img.onerror = () => {
-        idx++;
-        if (idx < sources.length) {
-          img.src = sources[idx];
-        } else {
-          img.style.display = "none";
-          fallback.style.display = "block";
-          fallback.textContent = "جاري تحميل نص الصفحة كبديل...";
-          indicator.textContent = `صفحة ${currentPageNum} من 604 (وضع النص الواضح)`;
-          fetch(`https://api.alquran.cloud/v1/page/${currentPageNum}/quran-simple`)
-            .then(r => r.json())
-            .then(d => {
-              const ayahs = (d.data && d.data.ayahs) ? d.data.ayahs : [];
-              if (!ayahs.length) {
-                fallback.textContent = "تعذر تحميل نص الصفحة من الشبكة.";
-                return;
+      const title = document.getElementById("currentSurahTitle");
+      currentSurahNum = number;
+      currentPageNum = surahStartPages[number - 1] || 1;
+      title.textContent = allSurahs[number - 1].name;
+      indicator.textContent = `السورة ${number} من 114`;
+      fallback.classList.add("quran-loading");
+      fallback.textContent = "جاري تجهيز نص السورة...";
+      try {
+        let data = quranSurahCache.get(number);
+        if (!data) {
+          const path = `quran/surahs/${padded}.json`;
+          let response = null;
+          if ("caches" in window) {
+            try {
+              const box = await caches.open("radwan-quran-v1");
+              response = await box.match(path);
+              if (!response) {
+                response = await fetch(path, { cache: "force-cache" });
+                if (response.ok) await box.put(path, response.clone());
               }
-              fallback.innerHTML = ayahs.map(a =>
-                `<span>${cleanQuranText(a.text)} <strong style="color:#8a6d1b;">(${a.numberInSurah})</strong> </span>`
-              ).join("");
-            })
-            .catch(() => {
-              fallback.textContent = "تعذر تحميل صورة أو نص الصفحة من الشبكة الحالية.";
-            });
+            } catch {
+              response = await fetch(path, { cache: "force-cache" });
+            }
+          } else {
+            response = await fetch(path, { cache: "force-cache" });
+          }
+          if (!response || !response.ok) throw new Error("surah-fetch");
+          data = await response.json();
+          if (data.surah_number !== number || !Array.isArray(data.verses) || data.verses.length !== ayahCounts[number - 1]) throw new Error("surah-validation");
+          quranSurahCache.set(number, data);
         }
-      };
-
-      img.src = sources[0];
-      try { localStorage.setItem("radwan_mushaf_page", currentPageNum); } catch {}
-      updateResume();
+        fallback.replaceChildren();
+        const fragment = document.createDocumentFragment();
+        data.verses.forEach(ayah => {
+          const verse = document.createElement("span");
+          verse.className = "quran-ayah";
+          verse.textContent = ayah.text_ar + " ";
+          const marker = document.createElement("span");
+          marker.className = "quran-ayah-number";
+          marker.setAttribute("aria-label", "الآية " + ayah.ayah);
+          marker.textContent = ayah.ayah;
+          fragment.append(verse, marker, document.createTextNode(" "));
+        });
+        fallback.append(fragment);
+        fallback.classList.remove("quran-loading");
+        indicator.textContent = `السورة ${number} من 114 · ${data.verses_count} آية`;
+        try {
+          localStorage.setItem("radwan_mushaf_page", currentPageNum);
+          localStorage.setItem("radwan_mushaf_surah", number);
+        } catch {}
+        updateResume();
+      } catch {
+        fallback.classList.add("quran-loading");
+        fallback.textContent = "تعذر تحميل نص السورة حالياً. تحقق من الاتصال ثم أعد المحاولة.";
+        indicator.textContent = `السورة ${number} من 114 · تعذر التحميل`;
+      }
     }
 
     // أسماء السور التي تبدأ في الصفحة، وإلا السورة الممتدة فيها
@@ -866,8 +908,8 @@
       document.getElementById("indexView").style.display = "block";
       updateResume();
     });
-    document.getElementById("nextPageBtn").addEventListener("click", () => showMushafPage(currentPageNum + 1));
-    document.getElementById("prevPageBtn").addEventListener("click", () => showMushafPage(currentPageNum - 1));
+    document.getElementById("nextPageBtn").addEventListener("click", () => showMushafSurah(Math.min(114, currentSurahNum + 1)));
+    document.getElementById("prevPageBtn").addEventListener("click", () => showMushafSurah(Math.max(1, currentSurahNum - 1)));
 
     function renderAudioSurahs() {
       const q = normalizeAr(document.getElementById("audioSearch").value);
