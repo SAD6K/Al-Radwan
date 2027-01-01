@@ -789,6 +789,7 @@
     document.getElementById("quranSearch").addEventListener("input", renderSurahIndex);
 
     let currentSurahNum = 1;
+    let quranLoadToken = 0;
     const quranSurahCache = new Map();
 
     function showMushafPage(pageNum) {
@@ -803,6 +804,7 @@
 
     async function showMushafSurah(surahNumber) {
       const number = Math.max(1, Math.min(114, Number(surahNumber) || 1));
+      const loadToken = ++quranLoadToken;
       const padded = String(number).padStart(3, "0");
       const fallback = document.getElementById("mushafFallbackText");
       const indicator = document.getElementById("pageIndicator");
@@ -825,7 +827,7 @@
               response = await box.match(cacheUrl);
               if (!response) {
                 response = await fetch(path, { cache: "force-cache" });
-                if (response.ok) await box.put(cacheUrl, response.clone());
+                if (response.ok) { try { await box.put(cacheUrl, response.clone()); } catch {} }
               }
             } catch {
               response = await fetch(path, { cache: "force-cache" });
@@ -835,6 +837,7 @@
           }
           if (!response || !response.ok) throw new Error("surah-fetch");
           data = await response.json();
+          if (loadToken !== quranLoadToken) return;
           if (data.surah_number !== number || !Array.isArray(data.verses) || data.verses.length !== ayahCounts[number - 1]) throw new Error("surah-validation");
           quranSurahCache.set(number, data);
         }
@@ -859,6 +862,7 @@
         } catch {}
         updateResume();
       } catch {
+        if (loadToken !== quranLoadToken) return;
         fallback.classList.add("quran-loading");
         fallback.textContent = "تعذر تحميل نص السورة حالياً. تحقق من الاتصال ثم أعد المحاولة.";
         indicator.textContent = `السورة ${number} من 114 · تعذر التحميل`;
