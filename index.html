@@ -470,17 +470,36 @@
     <div id="page-hadith" class="page">
       <section>
         <h2>موسوعة الأحاديث النبوية</h2>
+        <p class="feature-intro">أحاديث مختارة محفوظة محلياً، مع إمكانية البحث في فهرس حديثي موسّع وعرض التخريج والأحكام المتاحة.</p>
         <div class="row">
-          <input id="hadithSearch" type="text" placeholder="ابحث باسم الحديث أو أي كلمة منه أو الراوي..." />
+          <input id="hadithSearch" type="text" placeholder="ابحث في الأحاديث المحفوظة محلياً..." />
           <select id="gradeFilter">
-            <option value="all">كل الدرجات</option>
+            <option value="all">كل التصنيفات</option>
             <option value="صحيح">صحيح</option>
+            <option value="حسن">حسن</option>
             <option value="ضعيف">ضعيف</option>
-            <option value="مسند">مسند</option>
+            <option value="موضوع">موضوع</option>
+            <option value="غير محدد">غير محدد الحكم</option>
           </select>
         </div>
         <div id="hadithCount" style="color:var(--muted); font-size:0.85rem; margin-bottom:10px;"></div>
         <div id="hadithBox">جاري التحميل...</div>
+        <hr style="border-color:var(--border); margin:22px 0;" />
+        <h3>البحث في الموسوعة الحديثية الموسّعة</h3>
+        <p class="feature-note">اكتب كلمات من الحديث للبحث في مصادر متعددة. تُعرض الأحكام عند طلب تفاصيل الرواية، مع اسم العالم وكتابه عند توفرهما. لا يعني غياب الحكم أن الحديث ضعيف أو موضوع.</p>
+        <div class="row">
+          <input id="hadithApiSearch" type="search" placeholder="مثال: إنما الأعمال بالنيات..." />
+          <button id="hadithApiSearchBtn" type="button">بحث</button>
+        </div>
+        <div id="hadithApiStatus" class="feature-note" aria-live="polite">اكتب عبارة من الحديث ثم اضغط بحث.</div>
+        <div id="hadithApiResults"></div>
+        <div class="btn-row" style="justify-content:center; margin-top:12px;">
+          <button id="hadithApiPrev" class="secondary" type="button" disabled>السابق</button>
+          <span id="hadithApiPage" class="feature-note">—</span>
+          <button id="hadithApiNext" class="secondary" type="button" disabled>التالي</button>
+        </div>
+        <div id="hadithApiDetail"></div>
+        <p class="hadith-meta">مصدر الفهرسة والنصوص: <a href="https://hdith.com" target="_blank" rel="noopener">hdith.com</a>. أحكام التخريج المباشرة عند توفرها: <a href="https://dorar.net" target="_blank" rel="noopener">الدرر السنية</a>.</p>
       </section>
     </div>
 
@@ -867,10 +886,11 @@
     async function loadHadiths() {
       try {
         const res = await fetch("hadith.json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
         hadiths = await res.json();
         renderHadiths();
       } catch {
-        document.getElementById("hadithBox").textContent = "تعذر قراءة hadith.json، تأكد من وجوده في نفس المجلد.";
+        document.getElementById("hadithBox").textContent = "تعذر قراءة قائمة الأحاديث المحفوظة محلياً.";
       }
     }
 
@@ -881,21 +901,179 @@
       const list = hadiths.filter(h => {
         const okGrade = g === "all" || h.grade === g;
         const hay = normalizeAr(`${h.title || ""} ${h.text || ""} ${h.narrator || ""} ${h.source || ""}`);
-        const okQuery = words.every(w => hay.includes(w));
-        return okGrade && okQuery;
+        return okGrade && words.every(w => hay.includes(w));
       });
-      document.getElementById("hadithCount").textContent = `النتائج: ${list.length} من أصل ${hadiths.length} حديث`;
-      document.getElementById("hadithBox").innerHTML = list.map(h => `
-        <div class="hadith">
-          <span class="badge">${h.grade || "غير محدد"}</span>
-          ${h.title ? `<div style="color:var(--gold); font-weight:bold; margin-bottom:4px;">${h.title}</div>` : ""}
-          <div>${h.text}</div>
-          <div class="hadith-meta">الراوي: ${h.narrator || "—"} • المصدر: ${h.source || "—"}</div>
-        </div>
-      `).join("") || "<div style='color:var(--muted);'>لا توجد أحاديث مطابقة.</div>";
+      document.getElementById("hadithCount").textContent = `النتائج: ${list.length} من أصل ${hadiths.length} حديث محفوظ`;
+      const box = document.getElementById("hadithBox");
+      box.replaceChildren();
+      list.forEach(h => {
+        const card = document.createElement("article");
+        card.className = "hadith";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = h.grade || "غير محدد";
+        card.append(badge);
+        if (h.title) {
+          const title = document.createElement("div");
+          title.style.cssText = "color:var(--gold);font-weight:bold;margin-bottom:4px;";
+          title.textContent = h.title;
+          card.append(title);
+        }
+        const body = document.createElement("div");
+        body.textContent = h.text || "";
+        const meta = document.createElement("div");
+        meta.className = "hadith-meta";
+        meta.textContent = "الراوي: " + (h.narrator || "—") + " • المصدر: " + (h.source || "—");
+        card.append(body, meta);
+        box.append(card);
+      });
+      if (!list.length) box.textContent = "لا توجد أحاديث مطابقة.";
     }
     document.getElementById("gradeFilter").addEventListener("change", renderHadiths);
     document.getElementById("hadithSearch").addEventListener("input", renderHadiths);
+
+    const hadithApiBase = "https://hdith.com/api/v1";
+    let hadithApiQuery = "", hadithApiPage = 1, hadithApiLastPage = 1;
+    const apiStatus = document.getElementById("hadithApiStatus");
+    const apiResults = document.getElementById("hadithApiResults");
+    const apiDetail = document.getElementById("hadithApiDetail");
+    const apiPageLabel = document.getElementById("hadithApiPage");
+    const apiPrev = document.getElementById("hadithApiPrev");
+    const apiNext = document.getElementById("hadithApiNext");
+
+    function apiNode(tag, className, value) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (value !== undefined) el.textContent = value;
+      return el;
+    }
+
+    async function searchHadithEncyclopedia(page = 1) {
+      const input = document.getElementById("hadithApiSearch");
+      const query = input.value.trim();
+      if (query.length < 3) {
+        apiStatus.textContent = "اكتب ثلاث كلمات أو أحرف على الأقل لبدء البحث.";
+        return;
+      }
+      hadithApiQuery = query;
+      hadithApiPage = page;
+      apiStatus.textContent = "جارٍ البحث في الموسوعة...";
+      apiResults.replaceChildren();
+      apiDetail.replaceChildren();
+      apiPrev.disabled = true;
+      apiNext.disabled = true;
+      try {
+        const url = hadithApiBase + "/hadiths/search?q=" + encodeURIComponent(hadithApiQuery) +
+          "&page=" + hadithApiPage + "&per_page=20";
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const payload = await response.json();
+        const results = Array.isArray(payload.data) ? payload.data : [];
+        hadithApiLastPage = Number(payload.meta?.last_page || 1);
+        apiStatus.textContent = "عدد النتائج المطابقة في الفهرس: " + Number(payload.total || payload.meta?.total || results.length).toLocaleString("ar");
+        apiPageLabel.textContent = "صفحة " + hadithApiPage + " من " + hadithApiLastPage;
+        apiPrev.disabled = hadithApiPage <= 1;
+        apiNext.disabled = hadithApiPage >= hadithApiLastPage;
+        if (!results.length) {
+          apiResults.textContent = "لم تظهر نتائج لهذه العبارة.";
+          return;
+        }
+        results.forEach(item => {
+          const card = apiNode("article", "hadith");
+          const title = apiNode("div", "", item.opening || ("رواية رقم " + item.id));
+          title.style.cssText = "color:var(--gold);font-weight:bold;margin-bottom:5px;";
+          const excerpt = apiNode("p", "", item.excerpt || "اضغط لعرض تفاصيل الرواية.");
+          const meta = apiNode("div", "hadith-meta",
+            (item.book?.title || "مصدر غير محدد") + " • رقم الرواية: " + (item.number || "—"));
+          const actions = apiNode("div", "btn-row");
+          const details = apiNode("button", "secondary", "عرض النص والتخريج");
+          details.type = "button";
+          details.addEventListener("click", () => loadHadithApiDetail(item.id, item.url));
+          actions.append(details);
+          if (typeof item.url === "string" && item.url.startsWith("https://hdith.com/")) {
+            const sourceLink = apiNode("a", "hadith-meta", "صفحة المصدر");
+            sourceLink.href = item.url;
+            sourceLink.target = "_blank";
+            sourceLink.rel = "noopener";
+            actions.append(sourceLink);
+          }
+          card.append(title, excerpt, meta, actions);
+          apiResults.append(card);
+        });
+      } catch (error) {
+        apiStatus.textContent = "تعذر الاتصال بالموسوعة حالياً. تحقق من الإنترنت وحاول مجدداً.";
+        apiPageLabel.textContent = "—";
+      }
+    }
+
+    async function loadHadithApiDetail(id, sourceUrl) {
+      apiDetail.replaceChildren(apiNode("p", "feature-note", "جارٍ تحميل نص الحديث والتخريج..."));
+      try {
+        const response = await fetch(hadithApiBase + "/hadiths/" + encodeURIComponent(id));
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const payload = await response.json();
+        const h = payload.data;
+        if (!h) throw new Error("Missing hadith data");
+        const card = apiNode("article", "hadith");
+        card.append(apiNode("h3", "", h.opening || "تفاصيل الحديث"));
+        card.append(apiNode("p", "", h.text || "لم يتوفر النص الكامل في المصدر."));
+        const chainNames = (h.chains || []).flatMap(chain => (chain.narrators || []).map(n => n.name)).filter(Boolean);
+        if (chainNames.length) card.append(apiNode("div", "hadith-meta", "الرواة في الإسناد: " + [...new Set(chainNames)].join(" ← ")));
+        card.append(apiNode("div", "hadith-meta", "المصدر: " + (h.book?.title || "غير محدد") + " • رقم الحديث: " + (h.number || "—")));
+        if (typeof h.url === "string" && h.url.startsWith("https://hdith.com/")) {
+          const link = apiNode("a", "hadith-meta", "فتح الرواية في المصدر");
+          link.href = h.url;
+          link.target = "_blank";
+          link.rel = "noopener";
+          card.append(link);
+        } else if (typeof sourceUrl === "string" && sourceUrl.startsWith("https://hdith.com/")) {
+          const link = apiNode("a", "hadith-meta", "فتح الرواية في المصدر");
+          link.href = sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener";
+          card.append(link);
+        }
+        const gradingTitle = apiNode("h4", "", "أحكام العلماء");
+        card.append(gradingTitle);
+        const gradingBox = apiNode("div", "feature-note", "جارٍ التحقق من الأحكام المنشورة في الدرر السنية...");
+        card.append(gradingBox);
+        apiDetail.replaceChildren(card);
+        const phrase = (h.opening || h.text || "").replace(/^\s+/, "").slice(0, 100);
+        if (phrase.length >= 3) {
+          try {
+            const checkResponse = await fetch(hadithApiBase + "/hadiths/check?q=" + encodeURIComponent(phrase));
+            if (!checkResponse.ok) throw new Error("grading unavailable");
+            const checkPayload = await checkResponse.json();
+            const verdicts = Array.isArray(checkPayload.data) ? checkPayload.data : [];
+            gradingBox.replaceChildren();
+            if (verdicts.length) {
+              verdicts.forEach(v => {
+                const row = apiNode("p", "hadith-meta",
+                  (v.verdict || "حكم غير محدد") + " • المحدّث: " + (v.scholar || "غير مذكور") +
+                  " • الكتاب: " + (v.book || "غير مذكور") + " • الرقم/الصفحة: " + (v.page_or_number || "—"));
+                gradingBox.append(row);
+              });
+              gradingBox.append(apiNode("small", "hadith-meta", "الأحكام المباشرة: الدرر السنية، عبر خدمة الفهرسة."));
+            } else {
+              gradingBox.textContent = "لم يظهر حكم مباشر لهذه الصياغة في نتائج الدرر السنية. عدم ظهور حكم لا يعني أن الحديث ضعيف أو موضوع.";
+            }
+          } catch {
+            gradingBox.textContent = "تعذر جلب الحكم المباشر حالياً. راجع صفحة المصدر وتخريج الحديث قبل الاستشهاد به.";
+          }
+        } else {
+          gradingBox.textContent = "لم يتوفر نص كافٍ للتحقق من الحكم.";
+        }
+      } catch {
+        apiDetail.replaceChildren(apiNode("p", "feature-note", "تعذر تحميل تفاصيل الرواية. حاول مرة أخرى."));
+      }
+    }
+
+    document.getElementById("hadithApiSearchBtn").addEventListener("click", () => searchHadithEncyclopedia(1));
+    document.getElementById("hadithApiSearch").addEventListener("keydown", event => {
+      if (event.key === "Enter") searchHadithEncyclopedia(1);
+    });
+    apiPrev.addEventListener("click", () => { if (hadithApiPage > 1) searchHadithEncyclopedia(hadithApiPage - 1); });
+    apiNext.addEventListener("click", () => { if (hadithApiPage < hadithApiLastPage) searchHadithEncyclopedia(hadithApiPage + 1); });
 
     const syriaCoords = {
       "Damascus": [33.5138, 36.2765], "Aleppo": [36.2021, 37.1343], "Homs": [34.7324, 36.7137],
