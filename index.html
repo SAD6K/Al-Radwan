@@ -488,7 +488,7 @@
         <h3>البحث في الموسوعة الحديثية الموسّعة</h3>
         <p class="feature-note">اكتب كلمات من الحديث للبحث في مصادر متعددة. تُعرض الأحكام عند طلب تفاصيل الرواية، مع اسم العالم وكتابه عند توفرهما. لا يعني غياب الحكم أن الحديث ضعيف أو موضوع.</p>
         <div class="row">
-          <input id="hadithApiSearch" type="search" value="قال رسول الله" placeholder="ابحث بكلمات من الحديث أو موضوعه..." />
+          <input id="hadithApiSearch" type="search" value="إنما الأعمال بالنيات" placeholder="ابحث بكلمات من الحديث أو موضوعه..." />
           <button id="hadithApiSearchBtn" type="button">بحث</button>
         </div>
         <div id="hadithApiStatus" class="feature-note" aria-live="polite">اكتب عبارة من الحديث ثم اضغط بحث.</div>
@@ -883,6 +883,12 @@
     });
 
     let hadiths = [];
+    let hadithApiShown = 0;
+    let hadithApiTotal = 0;
+    function updateHadithCount(filteredCount = hadiths.length) {
+      const count = document.getElementById("hadithCount");
+      count.textContent = `المحفوظ محلياً: ${hadiths.length} حديث | نتائج البحث المحلي: ${filteredCount} | نتائج الموسوعة الخارجية: ${hadithApiShown} من ${hadithApiTotal}`;
+    }
     async function loadHadiths() {
       try {
         const res = await fetch("hadith.json");
@@ -903,7 +909,7 @@
         const hay = normalizeAr(`${h.title || ""} ${h.text || ""} ${h.narrator || ""} ${h.source || ""}`);
         return okGrade && words.every(w => hay.includes(w));
       });
-      document.getElementById("hadithCount").textContent = `النتائج: ${list.length} من أصل ${hadiths.length} حديث محفوظ`;
+      updateHadithCount(list.length);
       const box = document.getElementById("hadithBox");
       box.replaceChildren();
       list.forEach(h => {
@@ -969,8 +975,11 @@
         if (!response.ok) throw new Error("HTTP " + response.status);
         const payload = await response.json();
         const results = Array.isArray(payload.data) ? payload.data : [];
+        hadithApiShown = results.length;
+        hadithApiTotal = Number(payload.meta?.total || payload.total || results.length);
+        updateHadithCount();
         hadithApiLastPage = Number(payload.meta?.last_page || 1);
-        apiStatus.textContent = "عدد النتائج المطابقة في الفهرس: " + Number(payload.total || payload.meta?.total || results.length).toLocaleString("ar");
+        apiStatus.textContent = "نتائج الموسوعة في هذه الصفحة: " + hadithApiShown.toLocaleString("ar") + " من إجمالي " + hadithApiTotal.toLocaleString("ar");
         apiPageLabel.textContent = "صفحة " + hadithApiPage + " من " + hadithApiLastPage;
         apiPrev.disabled = hadithApiPage <= 1;
         apiNext.disabled = hadithApiPage >= hadithApiLastPage;
@@ -980,7 +989,7 @@
         }
         results.forEach(item => {
           const card = apiNode("article", "hadith");
-          const title = apiNode("div", "", item.opening || ("رواية رقم " + item.id));
+          const title = apiNode("div", "", "رواية من " + (item.book?.title || "مصدر حديثي") + " • رقم " + (item.number || item.id));
           title.style.cssText = "color:var(--gold);font-weight:bold;margin-bottom:5px;";
           const excerpt = apiNode("p", "", item.excerpt || "اضغط لعرض تفاصيل الرواية.");
           const meta = apiNode("div", "hadith-meta",
