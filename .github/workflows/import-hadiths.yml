@@ -1,0 +1,192 @@
+name: Import hadith records
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/import-hadiths.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-hadiths:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Import up to 1000 hadith records
+        shell: bash
+        run: |
+          python - <<'PY'
+          import io, json, re, sys, unicodedata, urllib.request, zipfile
+          from pathlib import PurePosixPath
+
+          url = "https://github.com/Jaguar16/open-hadith-data/releases/latest/download/collections-json.zip"
+          request = urllib.request.Request(url, headers={"User-Agent": "Al-Radwan-hadith-import/1.0"})
+          with urllib.request.urlopen(request, timeout=120) as response:
+              archive_bytes = response.read()
+
+          zf = zipfile.ZipFile(io.BytesIO(archive_bytes))
+          allowed = {
+              "bukhari", "muslim", "nasai", "abudawud", "tirmidhi",
+              "ibnmajah", "malik", "ahmad", "darimi", "adab",
+              "riyadussalihin", "bulugh", "shamail", "mishkat",
+              "nawawi40", "qudsi40", "shahwaliullah40"
+          }
+
+          def norm(value):
+              value = unicodedata.normalize("NFKC", str(value or ""))
+              value = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", value)
+              value = re.sub(r"[^\w\u0600-\u06FF]+", "", value)
+              return value.casefold()
+
+          def flatten(node):
+              if isinstance(node, dict):
+                  if "hadith_number" in node and (node.get("matn_ar") or node.get("text_ar")):
+                      yield node
+                      return
+                  for value in node.values():
+                      yield from flatten(value)
+              elif isinstance(node, list):
+                  for value in node:
+                      yield from flatten(value)
+
+          def grade_for(record, collection_id):
+              raw_ar = str(record.get("grade_ar") or "").strip()
+              raw_en = str(record.get("grade_en") or record.get("source_grade") or "").strip()
+              combined = (raw_ar + " " + raw_en).casefold()
+              if "موضوع" in combined or "maudu" in combined:
+                  grade = "موضوع"
+              elif "ضعيف" in combined or "daif" in combined or "da'if" in combined:
+                  grade = "ضعيف"
+              elif "حسن" in combined or "hasan" in combined:
+                  grade = "حسن"
+              elif "صحيح" in combined or "sahih" in combined:
+                  grade = "صحيح"
+              elif collection_id in ("bukhari", "muslim"):
+                  grade = "صحيح"
+              else:
+                  grade = "غير محدد"
+
+              match = re.search(r"[（(]([^）)]+)[）)]", raw_ar or raw_en)
+              if match:
+                  grade_source = match.group(1).strip()
+              elif grade == "صحيح" and collection_id in ("bukhari", "muslim") and not raw_ar and not raw_en:
+                  grade_source = "تصنيف الكتاب نفسه"
+              elif raw_ar or raw_en:
+                  grade_source = "الحكم كما ورد في بيانات المصدر، دون نسبة عالم غير مذكور"
+              else:
+                  grade_source = "غير مذكور"
+              return grade, raw_ar or raw_en or None, grade_source
+
+          existing_path = "hadith.json"
+          with open(existing_path, "r", encoding="utf-8") as f:
+              existing = json.load(f)
+          if not isinstance(existing, list):
+              raise SystemExit("hadith.json is not a JSON array")
+
+          seen = {norm(item.get("text")) for item in existing if item.get("text")}
+          buckets = []
+          collection_titles = {}
+          json_files = [
+              name for name in zf.namelist()
+              if name.lower().endswith(".json")
+              and PurePosixPath(name).stem.lower() in allowed
+          ]
+          if not json_files:
+              raise SystemExit("No recognized collection JSON files found in the release archive")
+
+          for name in sorted(json_files):
+              collection_id = PurePosixPath(name).stem.lower()
+              try:
+                  payload = json.loads(zf.read(name).decode("utf-8-sig"))
+              except Exception as exc:
+                  print(f"Skipping unreadable {name}: {exc}")
+                  continue
+              collection = payload.get("collection", {}) if isinstance(payload, dict) else {}
+              collection_title = collection.get("name_ar") or collection.get("name_en") or collection_id
+              collection_titles[collection_id] = collection_title
+              records = []
+              for item in flatten(payload):
+                  text = str(item.get("matn_ar") or item.get("text_ar") or "").strip()
+                  key = norm(text)
+                  if not key or key in seen:
+                      continue
+                  grade, grade_detail, grade_source = grade_for(item, collection_id)
+                  reference = str(item.get("reference") or f"{collection_title} {item.get('hadith_number', '')}").strip()
+                  narrator = str(item.get("narrator") or "").strip()
+                  if not re.search(r"[\u0600-\u06FF]", narrator):
+                      narrator = ""
+                  records.append({
+                      "title": f"{collection_title} · {reference}",
+                      "grade": grade,
+                      "gradeDetail": grade_detail,
+                      "gradeSource": grade_source,
+                      "text": text,
+                      "narrator": narrator,
+                      "source": reference,
+                      "sourceUrl": item.get("url_source") or None,
+                      "dataset": "Jaguar16/open-hadith-data (CC0 1.0)"
+                  })
+                  seen.add(key)
+              if records:
+                  buckets.append(records)
+
+          target_total = 1000
+          needed = max(0, target_total - len(existing))
+          added = []
+          # Round-robin across collections to avoid filling the list from one book only.
+          index = 0
+          while len(added) < needed:
+              progressed = False
+              for bucket in buckets:
+                  if index < len(bucket) and len(added) < needed:
+                      added.append(bucket[index])
+                      progressed = True
+              if not progressed:
+                  break
+              index += 1
+
+          if len(existing) + len(added) < target_total:
+              raise SystemExit(
+                  f"Only {len(existing) + len(added)} unique records available; "
+                  f"refusing to claim the 1000-record target."
+              )
+
+          combined = existing + added
+          with open(existing_path, "w", encoding="utf-8") as f:
+              json.dump(combined, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+
+          print(json.dumps({
+              "existing": len(existing),
+              "added": len(added),
+              "total": len(combined),
+              "collections_used": len(buckets),
+              "grade_counts_added": {
+                  grade: sum(1 for item in added if item["grade"] == grade)
+                  for grade in sorted({item["grade"] for item in added})
+              }
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Commit imported data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hadith.json
+          if git diff --cached --quiet; then
+            echo "No hadith changes to commit."
+          else
+            git commit -m "data: import licensed hadith records with source grades"
+            git push
+          fi
