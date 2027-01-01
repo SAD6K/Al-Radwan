@@ -1120,7 +1120,7 @@
   </style>
 
   <style>
-    /* أرقام وقت الصلاة: خط هندسي سميك */
+    /* ساعة رقمية مقطّعة مثل شاشات الساعات */
     #nextTime {
       display: inline-block;
       min-width: 0;
@@ -1128,17 +1128,17 @@
       padding: 0;
       direction: ltr;
       color: #f0cc63;
-      font-family: "Oxanium", "Arial Narrow", sans-serif;
+      font-family: "DSEG7-Classic", monospace;
       font-size: clamp(2.8rem, 11vw, 3.35rem);
-      font-weight: 700;
-      letter-spacing: 2px;
-      line-height: 1.05;
+      font-weight: bold;
+      letter-spacing: 1px;
+      line-height: 1.1;
       font-variant-numeric: tabular-nums;
       border: 0;
       border-radius: 0;
       background: transparent;
       box-shadow: none;
-      text-shadow: 0 2px 10px rgba(212,175,55,.14);
+      text-shadow: 0 0 5px rgba(240,204,99,.24), 0 0 17px rgba(212,175,55,.16);
       transform: none;
     }
     #nextTime::before, #nextTime::after { content: none; }
@@ -1146,5 +1146,6 @@
       #nextTime { font-size: 2.8rem; }
     }
   </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dseg7-classic@5.3.1/700.css">
 </body>
 </html>
