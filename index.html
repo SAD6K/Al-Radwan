@@ -240,6 +240,36 @@
 
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
+    <script src="reciters.js" defer></script>
+  <script>
+    // حفظ المواقيت والآيات، وإعادة المحاولة عند ضعف النت
+    (() => {
+      const net = window.fetch.bind(window);
+      const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Damascus" });
+
+      window.fetch = async (input, options) => {
+        const url = String(input);
+        if (!window.caches || !/\/\/api\.(aladhan\.com|alquran\.cloud)\//.test(url)) return net(input, options);
+        // المواقيت تتغير كل يوم، فتُحفظ ليومها فقط
+        const key = url.includes("aladhan") ? `${url}&day=${today()}` : url;
+        const box = await caches.open("radwan-data").catch(() => null);
+        const saved = await box?.match(key);
+        if (saved) return saved;
+        const res = await net(input, options);
+        if (res.ok) box?.put(key, res.clone()).catch(() => {});
+        return res;
+      };
+
+      const el = id => document.getElementById(id);
+      const failed = id => el(id)?.textContent.includes("تعذر");
+      const retry = () => {
+        if (failed("ayahText")) { el("ayahText").textContent = "جاري التحميل..."; loadAyah(); }
+        if (failed("prayerGrid")) loadPrayerTimes(el("syriaCity").value);
+      };
+      addEventListener("online", retry);
+      setInterval(retry, 10000);
+    })();
+  </script>
 </head>
 <body>
   <header>
