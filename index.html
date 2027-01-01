@@ -377,6 +377,91 @@
     @media(prefers-reduced-motion:reduce){.wird-track span{transition:none}}
   </style>
 
+
+  <style id="radwan-assistant-style">
+    #radwanAssistantLauncher {
+      position: fixed; left: 16px; bottom: 104px; z-index: 1000;
+      width: 58px; height: 58px; padding: 0; border-radius: 50%;
+      color: #0b1628; background: linear-gradient(145deg,#f1d77f,#c69b28);
+      border: 1px solid rgba(255,239,190,.65);
+      box-shadow: 0 7px 24px rgba(0,0,0,.32),0 0 22px rgba(212,175,55,.2);
+      font-size: 1.45rem;
+    }
+    #radwanAssistantPanel {
+      position: fixed; z-index: 1001; left: 12px; bottom: 174px;
+      width: min(440px,calc(100vw - 24px)); height: min(590px,calc(100dvh - 205px));
+      min-height: 340px; display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid rgba(212,175,55,.42); border-radius: 20px;
+      background: linear-gradient(155deg,#142945,#081526);
+      box-shadow: 0 18px 55px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,239,190,.08);
+    }
+    #radwanAssistantPanel[hidden] { display: none; }
+    .radwan-chat-head {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:13px 15px; border-bottom:1px solid rgba(212,175,55,.2);
+      background:rgba(5,15,29,.45);
+    }
+    .radwan-chat-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+    .radwan-chat-mark {
+      display:grid; place-items:center; width:39px; height:39px; flex:none;
+      border:1px solid rgba(212,175,55,.55); border-radius:12px;
+      color:#efd27b; background:rgba(212,175,55,.1); font-size:1.2rem;
+    }
+    .radwan-chat-brand strong { display:block; color:#f0d98e; font-size:1.05rem; }
+    .radwan-chat-brand small { display:block; color:#b6c4d6; font-size:.75rem; }
+    #radwanAssistantClose {
+      width:36px; height:36px; padding:0; flex:none; border-radius:10px;
+      color:#e7d8ac; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+      font-size:1.2rem;
+    }
+    #radwanAssistantMessages {
+      flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column;
+      gap:10px; padding:14px; overscroll-behavior:contain;
+    }
+    .radwan-message {
+      max-width:90%; padding:10px 12px; border-radius:14px;
+      white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.8; font-size:.92rem;
+    }
+    .radwan-message.assistant {
+      align-self:flex-start; color:#eef3f9; background:rgba(255,255,255,.07);
+      border:1px solid rgba(212,175,55,.16); border-top-right-radius:5px;
+    }
+    .radwan-message.user {
+      align-self:flex-end; color:#101b2b; background:#e2c15b;
+      border:1px solid rgba(255,239,190,.4); border-top-left-radius:5px;
+    }
+    .radwan-message.notice {
+      align-self:center; max-width:100%; color:#b6c4d6; font-size:.78rem;
+      text-align:center; background:transparent; padding:3px 8px;
+    }
+    .radwan-chat-form {
+      display:flex; align-items:flex-end; gap:8px; padding:11px;
+      border-top:1px solid rgba(212,175,55,.18); background:rgba(5,15,29,.4);
+    }
+    #radwanAssistantInput {
+      flex:1; min-width:0; min-height:46px; max-height:110px; resize:vertical;
+      padding:10px 12px; color:#eef3f9; background:#0b1a2e;
+      border:1px solid rgba(212,175,55,.25); border-radius:12px; outline:none;
+    }
+    #radwanAssistantInput:focus { border-color:rgba(212,175,55,.7); }
+    #radwanAssistantSend {
+      width:48px; height:46px; flex:none; padding:0; border-radius:12px;
+      color:#0b1628; background:#d4af37; font-size:1.2rem;
+    }
+    #radwanAssistantSend:disabled { opacity:.55; cursor:wait; }
+    .radwan-chat-foot {
+      padding:0 12px 9px; color:#9eafc3; background:rgba(5,15,29,.4);
+      font-size:.7rem; text-align:center;
+    }
+    @media (max-width:420px) {
+      #radwanAssistantLauncher { left:13px; bottom:100px; width:54px; height:54px; }
+      #radwanAssistantPanel {
+        left:8px; bottom:164px; width:calc(100vw - 16px);
+        height:min(570px,calc(100dvh - 190px)); min-height:320px;
+      }
+    }
+  </style>
+
 </head>
 <body>
   <header>
@@ -689,6 +774,27 @@
       </section>
     </div>
   </main>
+
+  
+  <button id="radwanAssistantLauncher" type="button" aria-label="افتح مساعد رضوان" aria-expanded="false">✦</button>
+  <section id="radwanAssistantPanel" aria-label="محادثة رضوان" hidden>
+    <div class="radwan-chat-head">
+      <div class="radwan-chat-brand">
+        <span class="radwan-chat-mark" aria-hidden="true">۞</span>
+        <div><strong>رضوان</strong><small>مساعد الرضوان الذكي</small></div>
+      </div>
+      <button id="radwanAssistantClose" type="button" aria-label="إغلاق المحادثة">×</button>
+    </div>
+    <div id="radwanAssistantMessages" role="log" aria-live="polite">
+      <div class="radwan-message assistant">السلام عليكم! أنا رضوان. اكتب سؤالك، وسأحاول مساعدتك بمعلومة واضحة.</div>
+      <div class="radwan-message notice">إجاباتي معلومات عامة وليست فتوى شرعية، ولا أبحث حالياً في مصادر الموقع.</div>
+    </div>
+    <form id="radwanAssistantForm" class="radwan-chat-form">
+      <textarea id="radwanAssistantInput" rows="1" maxlength="800" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك" required></textarea>
+      <button id="radwanAssistantSend" type="submit" aria-label="إرسال السؤال">➤</button>
+    </form>
+    <div class="radwan-chat-foot">تجنّب مشاركة المعلومات الشخصية أو الحساسة.</div>
+  </section>
 
   <nav class="bottom-nav" aria-label="الأقسام الرئيسية">
     <button class="nav-btn active" data-page="home"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.500M5 9v11h5v-6h4v6h5V9"/></svg></span><span>الرئيسية</span></button>
@@ -1757,5 +1863,84 @@
   </style>
 
   <script src="features.js" defer></script>
+
+  <script>
+    (() => {
+      const endpoint = "https://radwan-assistant.ahmaddadoo-1978.workers.dev/";
+      const launcher = document.getElementById("radwanAssistantLauncher");
+      const panel = document.getElementById("radwanAssistantPanel");
+      const close = document.getElementById("radwanAssistantClose");
+      const form = document.getElementById("radwanAssistantForm");
+      const input = document.getElementById("radwanAssistantInput");
+      const send = document.getElementById("radwanAssistantSend");
+      const log = document.getElementById("radwanAssistantMessages");
+      const history = [];
+      let busy = false;
+
+      function addMessage(text, role) {
+        const node = document.createElement("div");
+        node.className = "radwan-message " + role;
+        node.textContent = text;
+        log.appendChild(node);
+        log.scrollTop = log.scrollHeight;
+        return node;
+      }
+
+      function setOpen(open) {
+        panel.hidden = !open;
+        launcher.setAttribute("aria-expanded", String(open));
+        if (open) setTimeout(() => input.focus(), 80);
+      }
+
+      launcher.addEventListener("click", () => setOpen(panel.hidden));
+      close.addEventListener("click", () => setOpen(false));
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const question = input.value.trim();
+        if (!question || busy) return;
+
+        if (question.length > 800) {
+          addMessage("الحد الأقصى للسؤال 800 حرف.", "notice");
+          return;
+        }
+
+        history.push({ role: "user", content: question });
+        addMessage(question, "user");
+        input.value = "";
+        busy = true;
+        send.disabled = true;
+        send.textContent = "…";
+        const waiting = addMessage("رضوان يجهّز الإجابة…", "notice");
+
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: history.slice(-6) })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || "تعذر الاتصال بالمساعد.");
+          if (typeof data.answer !== "string" || !data.answer.trim()) {
+            throw new Error("وصل رد غير مكتمل. حاول مرة أخرى.");
+          }
+          waiting.remove();
+          addMessage(data.answer.trim(), "assistant");
+          history.push({ role: "assistant", content: data.answer.trim() });
+          if (history.length > 6) history.splice(0, history.length - 6);
+        } catch (error) {
+          waiting.remove();
+          history.pop();
+          addMessage(error.message || "تعذر الاتصال برضوان. حاول بعد قليل.", "notice");
+        } finally {
+          busy = false;
+          send.disabled = false;
+          send.textContent = "➤";
+          input.focus();
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
