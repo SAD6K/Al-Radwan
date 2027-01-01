@@ -270,6 +270,39 @@
       setInterval(retry, 10000);
     })();
   </script>
+
+  <style>
+    /* تحسين بصري لرأس الرضوان */
+    header {
+      background-color: rgba(8, 18, 34, .94);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.10), transparent 68%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath fill='none' stroke='%23d4af37' stroke-opacity='.07' d='M60 30L51.16 38.76L51.21 51.21L38.76 51.16L30 60L21.24 51.16L8.79 51.21L8.84 38.76L0 30L8.84 21.24L8.79 8.79L21.24 8.84L30 0L38.76 8.84L51.21 8.79L51.16 21.24Z'/%3E%3C/svg%3E");
+      border-bottom: 1px solid rgba(212,175,55,.22);
+      box-shadow: 0 8px 28px rgba(0,0,0,.16);
+    }
+    .brand { gap: 7px; }
+    .brand svg {
+      width: 62px;
+      height: 62px;
+      filter: drop-shadow(0 3px 12px rgba(212,175,55,.20));
+    }
+    .brand h1 {
+      color: #e2c15b;
+      text-shadow: 0 2px 14px rgba(212,175,55,.12);
+      letter-spacing: .2px;
+    }
+    .brand small {
+      color: #c1ccda;
+      letter-spacing: .1px;
+    }
+    @media (max-width: 420px) {
+      header { padding: 14px 12px 11px; }
+      .brand svg { width: 56px; height: 56px; }
+      .brand h1 { font-size: 1.75rem; }
+    }
+  </style>
+
 </head>
 <body>
   <header>
