@@ -66,14 +66,25 @@ drawAdhkar();
 }
 
 let savedPages=read("radwan_saved_pages",[]), savedAyahs=read("radwan_saved_ayahs",[]);
+savedPages=savedPages.map(item=>{
+if(typeof item==="number"){
+let surah=1;
+if(typeof surahStartPages!=="undefined")for(let i=0;i<surahStartPages.length;i++){if(surahStartPages[i]<=item)surah=i+1;else break}
+return {page:item,surah};
+}
+return {page:Number(item.page)||1,surah:Number(item.surah)||1};
+});
+write("radwan_saved_pages",savedPages);
 function drawLibrary(){
 const pages=$("savedPages"),ayahs=$("savedAyahs");if(!pages||!ayahs)return;pages.replaceChildren();ayahs.replaceChildren();
-savedPages.forEach(page=>{
+savedPages.forEach((entry,index)=>{
 const row=document.createElement("div");row.className="feature-item";
-const title=document.createElement("strong");title.textContent="صفحة "+page;
-const open=document.createElement("button");open.type="button";open.textContent="فتح الصفحة";open.addEventListener("click",()=>{if(typeof goToPage==="function")goToPage(page)});
+const title=document.createElement("strong");
+title.textContent=(typeof allSurahs!=="undefined"&&allSurahs[entry.surah-1])?allSurahs[entry.surah-1].name:"موضع القراءة";
+const open=document.createElement("button");open.type="button";open.textContent="فتح السورة";
+open.addEventListener("click",()=>{if(typeof openMushaf==="function"){openPage("quran");openMushaf(entry.surah)}else if(typeof goToPage==="function")goToPage(entry.page)});
 const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="إزالة";
-remove.addEventListener("click",()=>{savedPages=savedPages.filter(x=>x!==page);write("radwan_saved_pages",savedPages);drawLibrary()});
+remove.addEventListener("click",()=>{savedPages.splice(index,1);write("radwan_saved_pages",savedPages);drawLibrary()});
 row.append(title,open,remove);pages.append(row);
 });
 savedAyahs.forEach((item,i)=>{
@@ -88,8 +99,10 @@ $("libraryEmpty").hidden=savedPages.length+savedAyahs.length>0;
 }
 function saveAyah(ref,text){if(!savedAyahs.some(x=>x.ref===ref))savedAyahs.push({ref,text});write("radwan_saved_ayahs",savedAyahs);drawLibrary()}
 if($("saveCurrentPage"))$("saveCurrentPage").addEventListener("click",()=>{
-const page=Number(read("radwan_mushaf_page",1))||1;if(!savedPages.includes(page))savedPages.push(page);
-savedPages.sort((a,b)=>a-b);write("radwan_saved_pages",savedPages);drawLibrary();$("saveCurrentPage").textContent="تم حفظ الصفحة";
+const page=Number(read("radwan_mushaf_page",1))||1;
+const surah=Number(localStorage.getItem("radwan_mushaf_surah"))||1;
+if(!savedPages.some(item=>item.surah===surah))savedPages.push({page,surah});
+savedPages.sort((a,b)=>a.surah-b.surah);write("radwan_saved_pages",savedPages);drawLibrary();$("saveCurrentPage").textContent="تم حفظ السورة";
 });
 drawLibrary();
 
