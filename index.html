@@ -479,6 +479,9 @@
             <option value="حسن">حسن</option>
             <option value="ضعيف">ضعيف</option>
             <option value="موضوع">موضوع</option>
+            <option value="صحيح الإسناد">صحيح الإسناد</option>
+            <option value="حسن الإسناد">حسن الإسناد</option>
+            <option value="ضعيف الإسناد">ضعيف الإسناد</option>
             <option value="غير محدد">غير محدد الحكم</option>
           </select>
         </div>
@@ -929,9 +932,9 @@
         body.textContent = h.text || "";
         const gradeMeta = document.createElement("div");
         gradeMeta.className = "hadith-meta";
-        if (h.gradeDetail || h.gradeSource) {
-          gradeMeta.textContent = "تفصيل الحكم: " + (h.gradeDetail || h.grade || "غير محدد")
-            + " • مصدر الحكم: " + (h.gradeSource || "غير مذكور");
+        if (h.gradeSource) {
+          gradeMeta.textContent = "مصدر الحكم: " + h.gradeSource
+            + (h.gradeScope === "isnad" ? " • الحكم على الإسناد" : "");
         }
         const meta = document.createElement("div");
         meta.className = "hadith-meta";
@@ -939,7 +942,7 @@
         card.append(body);
         if (gradeMeta.textContent) card.append(gradeMeta);
         card.append(meta);
-        if (typeof h.sourceUrl === "string" && /^https:\/\/sunnah\\.com\//.test(h.sourceUrl)) {
+        if (typeof h.sourceUrl === "string" && /^https:\/\/sunnah\.com\//.test(h.sourceUrl)) {
           const sourceLink = document.createElement("a");
           sourceLink.href = h.sourceUrl;
           sourceLink.target = "_blank";
