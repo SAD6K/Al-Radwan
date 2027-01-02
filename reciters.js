@@ -69,12 +69,153 @@
 
   const css = document.createElement("style");
   css.textContent = `
-    .rc-style { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--nav-bg); border: 1px solid rgba(212,175,55,.28); }
-    .rc-style button { padding: 9px; border: 0; border-radius: 10px; background: none; color: var(--muted); }
-    .rc-style button[aria-pressed="true"] { background: var(--gold); color: var(--bg); }
+    /* Liquid Glass: منطقة اختيار القارئ والسورة */
+    #page-audio .row {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      gap: 11px;
+      padding: 15px;
+      border: 1px solid rgba(222,232,248,.17);
+      border-radius: 22px;
+      background: linear-gradient(145deg,rgba(35,58,87,.56),rgba(8,20,37,.72));
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(22px) saturate(155%);
+      box-shadow: 0 16px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 26px rgba(212,175,55,.035);
+    }
+    #page-audio .row::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -45% -60%;
+      pointer-events: none;
+      background: linear-gradient(110deg,transparent 38%,rgba(255,255,255,.075) 48%,rgba(212,175,55,.075) 51%,transparent 62%);
+      transform: translateX(-45%);
+      animation: audio-glass-sheen 9s ease-in-out infinite;
+    }
+    #page-audio .row select,
+    #page-audio .row input {
+      position: relative;
+      border: 1px solid rgba(220,232,249,.15);
+      border-radius: 13px;
+      background: rgba(5,16,31,.56);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.055),0 5px 14px rgba(0,0,0,.12);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .rc-style {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 15px;
+      border: 1px solid rgba(225,235,250,.15);
+      background: rgba(4,15,29,.48);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.09),0 5px 15px rgba(0,0,0,.13);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      backdrop-filter: blur(16px) saturate(145%);
+    }
+    .rc-style button {
+      padding: 10px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      transition: background .28s ease,color .28s ease,box-shadow .28s ease,transform .28s ease;
+    }
+    .rc-style button[aria-pressed="true"] {
+      color: #17243a;
+      border-color: rgba(255,239,190,.48);
+      background: linear-gradient(135deg,#f3df9c,#cba43a);
+      box-shadow: 0 3px 15px rgba(212,175,55,.22),inset 0 1px 0 rgba(255,255,255,.55);
+    }
+    .rc-style button:active { transform: scale(.97); }
     #rcNote { color: var(--muted); font-size: .85rem; text-align: center; }
     #rcNote:empty { display: none; }
+    #playAudioBtn {
+      border: 1px solid rgba(255,239,190,.48);
+      background: linear-gradient(135deg,#f1d77f,#c69b28);
+      box-shadow: 0 6px 20px rgba(212,175,55,.17),inset 0 1px 0 rgba(255,255,255,.42);
+    }
     #playAudioBtn:disabled { opacity: .5; cursor: default; }
+
+    /* مشغّل التلاوة الزجاجي */
+    #page-audio #rPlayer {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-top: 16px;
+      padding: 21px 17px 17px;
+      border: 1px solid rgba(226,236,250,.2);
+      border-radius: 23px;
+      background:
+        radial-gradient(ellipse at 50% -15%,rgba(212,175,55,.16),transparent 66%),
+        linear-gradient(145deg,rgba(35,59,88,.66),rgba(6,18,34,.78));
+      -webkit-backdrop-filter: blur(25px) saturate(165%);
+      backdrop-filter: blur(25px) saturate(165%);
+      box-shadow: 0 18px 42px rgba(0,0,0,.3),0 0 34px rgba(212,175,55,.075),inset 0 1px 0 rgba(255,255,255,.17),inset 0 0 30px rgba(212,175,55,.035);
+    }
+    #page-audio #rPlayer::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 75%;
+      height: 85px;
+      top: -54px;
+      left: 12%;
+      border-radius: 50%;
+      background: rgba(212,175,55,.18);
+      filter: blur(35px);
+      pointer-events: none;
+      animation: audio-glass-glow 5.5s ease-in-out infinite alternate;
+    }
+    #page-audio #rPlayer::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(118deg,rgba(255,255,255,.075),transparent 34%,transparent 68%,rgba(212,175,55,.045));
+    }
+    #page-audio #rPlayer:not([hidden]) { animation: audio-player-arrive .55s cubic-bezier(.16,1,.3,1) both; }
+    #page-audio #rpTitle,
+    #page-audio #rpSub,
+    #page-audio .rp-times,
+    #page-audio #rpSeek,
+    #page-audio #rpToggle { position: relative; }
+    #page-audio #rpTitle {
+      color: #f3dfa0;
+      text-shadow: 0 0 18px rgba(212,175,55,.2);
+    }
+    #page-audio #rpToggle {
+      filter: drop-shadow(0 5px 13px rgba(212,175,55,.23));
+      transition: transform .25s ease,filter .25s ease;
+    }
+    #page-audio #rpToggle:active { transform: scale(.94); filter: drop-shadow(0 2px 8px rgba(212,175,55,.3)); }
+    @keyframes audio-player-arrive {
+      from { opacity: 0; transform: translateY(17px) scale(.975); filter: blur(7px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes audio-glass-sheen {
+      0%,18% { transform: translateX(-48%); opacity: .35; }
+      55%,100% { transform: translateX(48%); opacity: .8; }
+    }
+    @keyframes audio-glass-glow {
+      from { opacity: .55; transform: translateX(-8%) scale(.9); }
+      to { opacity: .95; transform: translateX(8%) scale(1.08); }
+    }
+    @media (max-width:420px) {
+      #page-audio .row { padding: 12px; border-radius: 19px; }
+      #page-audio #rPlayer { padding: 19px 13px 15px; border-radius: 20px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      #page-audio .row::before,
+      #page-audio #rPlayer::before { animation: none; }
+      #page-audio #rPlayer:not([hidden]) { animation: none; }
+      .rc-style button,#page-audio #rpToggle { transition: none; }
+    }
   `;
   document.head.append(css);
 
