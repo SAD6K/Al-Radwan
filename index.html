@@ -486,21 +486,23 @@
 
 
   <style id="site-back-button-style">
-    header { position:relative; }
+    .site-back-row {
+      display:flex; justify-content:flex-start; align-items:center;
+      min-height:34px; margin:0 0 9px;
+    }
     .site-back-button {
-      position:absolute; top:14px; right:14px; z-index:2;
-      width:auto; min-width:82px; padding:8px 12px;
-      display:inline-flex; align-items:center; justify-content:center; gap:6px;
-      color:#efd27b; background:rgba(212,175,55,.09);
-      border:1px solid rgba(212,175,55,.28); border-radius:12px;
-      font-size:.84rem; font-weight:600;
-      -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
-      box-shadow:0 4px 14px rgba(0,0,0,.14);
+      width:auto; min-width:76px; padding:6px 12px;
+      display:inline-flex; align-items:center; justify-content:center; gap:7px;
+      color:#e7ca75; background:rgba(19,37,66,.72);
+      border:1px solid rgba(212,175,55,.22); border-radius:10px;
+      font-size:.82rem; font-weight:600; line-height:1.4;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+      transition:background .2s ease,border-color .2s ease,transform .2s ease;
     }
+    .site-back-button span { font-size:1rem; line-height:1; }
+    .site-back-button:active { transform:scale(.96); background:rgba(212,175,55,.13); }
     .site-back-button[hidden] { display:none; }
-    @media(max-width:420px) {
-      .site-back-button { top:10px; right:10px; min-width:72px; padding:7px 9px; }
-    }
+    @media(prefers-reduced-motion:reduce) { .site-back-button { transition:none; } }
   </style>
 
   <style id="smooth-interface-motion">
@@ -561,7 +563,6 @@
 </head>
 <body>
   <header>
-    <button id="siteBackButton" type="button" class="site-back-button" aria-label="رجوع" hidden>→ رجوع</button>
     <style>
       header { position: static; text-align: center; padding: 16px 16px 12px; }
       .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -601,6 +602,7 @@
     </div>
   </header>
   <main>
+    <div class="site-back-row"><button id="siteBackButton" type="button" class="site-back-button" aria-label="رجوع" hidden><span aria-hidden="true">→</span> رجوع</button></div>
     <div id="page-home" class="page active">
       <div class="hero">
         <div id="homeDate" class="hero-date"></div>
