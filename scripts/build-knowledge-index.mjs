@@ -60,3 +60,5 @@ await writeFile(
 );
 
 console.log(`Built knowledge-index.json: ${quran.length} Quran verses and ${compactHadith.length} hadith records.`);
+
+// Regenerate the index whenever source data changes.
