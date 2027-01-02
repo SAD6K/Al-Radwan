@@ -8,6 +8,8 @@ on:
       - "quran/surahs/**"
       - "hadith.json"
       - "scripts/build-knowledge-index.mjs"
+      - "assistant-worker/index.js"
+      - ".github/workflows/build-knowledge-index.yml"
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check Worker JavaScript syntax
+        run: node --check assistant-worker/index.js
       - name: Build searchable index
         run: node scripts/build-knowledge-index.mjs
       - name: Commit generated index
