@@ -485,6 +485,24 @@
   </style>
 
 
+  <style id="site-back-button-style">
+    header { position:relative; }
+    .site-back-button {
+      position:absolute; top:14px; right:14px; z-index:2;
+      width:auto; min-width:82px; padding:8px 12px;
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      color:#efd27b; background:rgba(212,175,55,.09);
+      border:1px solid rgba(212,175,55,.28); border-radius:12px;
+      font-size:.84rem; font-weight:600;
+      -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+      box-shadow:0 4px 14px rgba(0,0,0,.14);
+    }
+    .site-back-button[hidden] { display:none; }
+    @media(max-width:420px) {
+      .site-back-button { top:10px; right:10px; min-width:72px; padding:7px 9px; }
+    }
+  </style>
+
   <style id="smooth-interface-motion">
     /* انتقالات ناعمة بين أقسام الموقع */
     .page.active {
@@ -543,6 +561,7 @@
 </head>
 <body>
   <header>
+    <button id="siteBackButton" type="button" class="site-back-button" aria-label="رجوع" hidden>→ رجوع</button>
     <style>
       header { position: static; text-align: center; padding: 16px 16px 12px; }
       .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -887,7 +906,12 @@
     const navButtons = document.querySelectorAll(".nav-btn");
     const pages = document.querySelectorAll(".page");
 
-    function openPage(pageKey) {
+    let currentNavigation = { radwanNavigation: true, page: "home", view: "main" };
+    history.replaceState(currentNavigation, "");
+
+    function applyNavigation(state) {
+      currentNavigation = state;
+      const pageKey = state.page || "home";
       pages.forEach(p => p.classList.toggle("active", p.id === "page-" + pageKey));
       const navPage = document.querySelector('.nav-btn[data-page="' + pageKey + '"]') ? pageKey : "more";
       navButtons.forEach(b => {
@@ -899,8 +923,47 @@
         void selectedButton.offsetWidth;
         selectedButton.classList.add("is-glowing");
       }
+
+      const indexView = document.getElementById("indexView");
+      const mushafView = document.getElementById("mushafView");
+      if (indexView && mushafView) {
+        const inMushaf = pageKey === "quran" && state.view === "mushaf";
+        indexView.style.display = inMushaf ? "none" : "block";
+        mushafView.style.display = inMushaf ? "block" : "none";
+        if (inMushaf && state.surah) showMushafSurah(state.surah);
+      }
+      const backButton = document.getElementById("siteBackButton");
+      if (backButton) backButton.hidden = pageKey === "home" && state.view !== "mushaf";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    function openPage(pageKey) {
+      if (currentNavigation.page === pageKey && currentNavigation.view === "main") return;
+      const next = { radwanNavigation: true, page: pageKey, view: "main" };
+      history.pushState(next, "");
+      applyNavigation(next);
+    }
+
+    function openMushaf(surahNumber) {
+      const next = { radwanNavigation: true, page: "quran", view: "mushaf", surah: Number(surahNumber) };
+      history.pushState(next, "");
+      applyNavigation(next);
+    }
+
+    window.addEventListener("popstate", event => {
+      if (event.state && event.state.radwanNavigation) {
+        applyNavigation(event.state);
+      } else {
+        const home = { radwanNavigation: true, page: "home", view: "main" };
+        applyNavigation(home);
+      }
+    });
+
+    document.getElementById("siteBackButton").addEventListener("click", () => {
+      if (currentNavigation.page === "home" && currentNavigation.view !== "mushaf") return;
+      history.back();
+    });
+
     navButtons.forEach(btn => btn.addEventListener("click", () => openPage(btn.dataset.page)));
 
     const surahNames = [
@@ -1093,15 +1156,19 @@
 
     function goToPage(page) {
       openPage("quran");
-      document.getElementById("indexView").style.display = "none";
-      document.getElementById("mushafView").style.display = "block";
       let savedSurah = 0;
       try { savedSurah = Number(localStorage.getItem("radwan_mushaf_surah")) || 0; } catch {}
-      if (savedSurah && (surahStartPages[savedSurah - 1] || 1) === Number(page)) {
-        showMushafSurah(savedSurah);
-      } else {
-        showMushafPage(page);
+      let targetSurah = savedSurah && (surahStartPages[savedSurah - 1] || 1) === Number(page)
+        ? savedSurah : 0;
+      if (!targetSurah) {
+        targetSurah = 1;
+        for (let i = 0; i < surahStartPages.length; i++) {
+          if (surahStartPages[i] <= Number(page)) targetSurah = i + 1;
+          else break;
+        }
       }
+      openMushaf(targetSurah);
+      if (!savedSurah || (surahStartPages[savedSurah - 1] || 1) !== Number(page)) showMushafPage(page);
     }
 
     function updateResume() {
@@ -1114,32 +1181,20 @@
       const btn = document.getElementById("resumeBtn");
       btn.hidden = !page;
       btn.onclick = () => {
-        openPage("quran");
-        document.getElementById("indexView").style.display = "none";
-        document.getElementById("mushafView").style.display = "block";
-        if (surah) showMushafSurah(surah); else goToPage(page);
+        if (surah) { openPage("quran"); openMushaf(surah); }
+        else goToPage(page);
       };
       document.getElementById("resumeText").textContent = label;
       document.getElementById("homeResumeTitle").textContent = page ? "تابع القراءة" : "ابدأ القراءة";
       document.getElementById("homeResumeText").textContent = label;
       document.getElementById("homeResume").onclick = () => {
         openPage("quran");
-        document.getElementById("indexView").style.display = "none";
-        document.getElementById("mushafView").style.display = "block";
-        showMushafSurah(surah || 1);
+        openMushaf(surah || 1);
       };
     }
 
-    function openMushaf(surahNumber) {
-      document.getElementById("indexView").style.display = "none";
-      document.getElementById("mushafView").style.display = "block";
-      showMushafSurah(surahNumber);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
     document.getElementById("backToIndexBtn").addEventListener("click", () => {
-      document.getElementById("mushafView").style.display = "none";
-      document.getElementById("indexView").style.display = "block";
+      if (currentNavigation.page === "quran" && currentNavigation.view === "mushaf") history.back();
       updateResume();
     });
     document.getElementById("nextPageBtn").addEventListener("click", () => showMushafSurah(Math.min(114, currentSurahNum + 1)));
