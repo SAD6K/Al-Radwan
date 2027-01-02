@@ -567,6 +567,29 @@
     }
   </style>
 
+
+  <style id="radwan-native-tap-cleanup">
+    /* إزالة تظليل اللمس الافتراضي مع الحفاظ على تركيز لوحة المفاتيح */
+    button, a, input, select, textarea, [role="button"], .surah-item, .home-card, .feature-tile {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus:not(:focus-visible),
+    a:focus:not(:focus-visible),
+    [role="button"]:focus:not(:focus-visible),
+    .surah-item:focus:not(:focus-visible),
+    .home-card:focus:not(:focus-visible),
+    .feature-tile:focus:not(:focus-visible) {
+      outline: none;
+    }
+    button:focus-visible, a:focus-visible,
+    [role="button"]:focus-visible,
+    .surah-item:focus-visible, .home-card:focus-visible,
+    .feature-tile:focus-visible {
+      outline: 2px solid rgba(212,175,55,.82);
+      outline-offset: 3px;
+    }
+  </style>
+
 </head>
 <body>
   <header>
