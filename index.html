@@ -274,7 +274,36 @@
 
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
-    <script src="reciters.js" defer></script>
+  
+  <style id="radwan-quran-content-motion">
+    /* انبثاق هادئ لنص السورة بعد اكتمال تجهيزه */
+    #mushafFallbackText.quran-content-pop {
+      transform-origin: top center;
+      animation: radwan-quran-pop .52s cubic-bezier(.2,.78,.22,1) both;
+      will-change: opacity, transform, filter;
+    }
+    @keyframes radwan-quran-pop {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 13px, 0) scale(.992);
+        filter: blur(3px);
+      }
+      68% {
+        opacity: 1;
+        filter: blur(0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #mushafFallbackText.quran-content-pop { animation: none; }
+    }
+  </style>
+
+  <script src="reciters.js" defer></script>
   <script>
     // حفظ المواقيت والآيات، وإعادة المحاولة عند ضعف النت
     (() => {
@@ -1146,7 +1175,9 @@
           fragment.append(verse, marker, document.createTextNode(" "));
         });
         fallback.append(fragment);
-        fallback.classList.remove("quran-loading");
+        fallback.classList.remove("quran-loading", "quran-content-pop");
+        void fallback.offsetWidth;
+        fallback.classList.add("quran-content-pop");
         indicator.textContent = `السورة ${number} من 114 · ${data.verses_count} آية`;
         try {
           localStorage.setItem("radwan_mushaf_page", currentPageNum);
