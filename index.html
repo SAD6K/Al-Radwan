@@ -231,7 +231,14 @@
     .nav-btn .icon svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
     .page.active { animation: enter .25s ease; }
+    .page.active.is-returning { animation: radwan-return-enter .46s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes radwan-return-enter {
+      from { opacity: 0; transform: translate3d(18px, 8px, 0) scale(.985); filter: blur(5px); }
+      65% { opacity: 1; filter: blur(0); }
+      to { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+    }
     @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+    @media (prefers-reduced-motion: reduce) { .page.active.is-returning { animation: none; } }
     #resumeBtn { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 16px; text-align: start; }
     #resumeBtn[hidden] { display: none; }
     .chev { color: var(--muted); font-size: 1.5rem; line-height: 1; }
@@ -909,12 +916,23 @@
     const pages = document.querySelectorAll(".page");
 
     let currentNavigation = { radwanNavigation: true, page: "home", view: "main" };
+    let navigationDirection = "forward";
     history.replaceState(currentNavigation, "");
 
     function applyNavigation(state) {
       currentNavigation = state;
       const pageKey = state.page || "home";
-      pages.forEach(p => p.classList.toggle("active", p.id === "page-" + pageKey));
+      const returning = navigationDirection === "back";
+      pages.forEach(p => {
+        p.classList.remove("is-returning");
+        const isTarget = p.id === "page-" + pageKey;
+        p.classList.toggle("active", isTarget);
+        if (isTarget && returning) {
+          p.classList.add("is-returning");
+          p.addEventListener("animationend", () => p.classList.remove("is-returning"), { once: true });
+        }
+      });
+      navigationDirection = "forward";
       const navPage = document.querySelector('.nav-btn[data-page="' + pageKey + '"]') ? pageKey : "more";
       navButtons.forEach(b => {
         b.classList.remove("is-glowing");
@@ -953,6 +971,7 @@
     }
 
     window.addEventListener("popstate", event => {
+      navigationDirection = "back";
       if (event.state && event.state.radwanNavigation) {
         applyNavigation(event.state);
       } else {
