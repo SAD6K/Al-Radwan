@@ -484,6 +484,62 @@
     }
   </style>
 
+
+  <style id="smooth-interface-motion">
+    /* انتقالات ناعمة بين أقسام الموقع */
+    .page.active {
+      transform-origin: 50% 12%;
+      animation: radwan-page-enter .46s cubic-bezier(.2,.75,.25,1) both;
+      will-change: opacity,transform,filter;
+    }
+    @keyframes radwan-page-enter {
+      0% { opacity:0; transform:translateY(13px) scale(.992); filter:blur(5px); }
+      65% { opacity:1; filter:blur(.4px); }
+      100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+    }
+
+    /* حركة خفيفة عند فتح القوائم المنسدلة والتفاعل معها */
+    select {
+      cursor:pointer;
+      transform:translateY(0);
+      transition:
+        background-color .24s ease,
+        border-color .24s ease,
+        box-shadow .28s ease,
+        transform .28s cubic-bezier(.2,.75,.25,1),
+        filter .28s ease;
+    }
+    select:focus {
+      outline:none;
+      border-color:rgba(212,175,55,.72);
+      background-color:rgba(23,43,69,.98);
+      box-shadow:0 0 0 3px rgba(212,175,55,.10),0 7px 22px rgba(0,0,0,.2),0 0 18px rgba(212,175,55,.09);
+      transform:translateY(-1px);
+    }
+    select option {
+      color:#eef3f9;
+      background:#10213a;
+    }
+    input,textarea {
+      transition:border-color .24s ease,box-shadow .28s ease,background-color .24s ease;
+    }
+    input:focus,textarea:focus {
+      border-color:rgba(212,175,55,.7);
+      box-shadow:0 0 0 3px rgba(212,175,55,.09),0 5px 18px rgba(0,0,0,.14);
+    }
+    .surah-item {
+      transition:background-color .24s ease,transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease;
+    }
+    .surah-item:active { transform:scale(.988); }
+    .nav-btn { transition:color .25s ease,background-color .25s ease,transform .28s ease; }
+    .nav-btn:active { transform:scale(.94); }
+
+    @media(prefers-reduced-motion:reduce) {
+      .page.active { animation:none; }
+      select,input,textarea,.surah-item,.nav-btn { transition:none; }
+    }
+  </style>
+
 </head>
 <body>
   <header>
