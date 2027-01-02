@@ -379,8 +379,15 @@
 
 
   <style id="radwan-assistant-style">
+    #radwanAssistantBackdrop {
+      position:fixed; inset:0; z-index:1000;
+      background:rgba(3,10,20,.34);
+      -webkit-backdrop-filter:blur(8px) saturate(85%);
+      backdrop-filter:blur(8px) saturate(85%);
+    }
+    #radwanAssistantBackdrop[hidden] { display:none; }
     #radwanAssistantLauncher {
-      position: fixed; left: 16px; bottom: 104px; z-index: 1000;
+      position: fixed; left: 16px; bottom: 104px; z-index: 1001;
       width: 58px; height: 58px; padding: 0; border-radius: 50%;
       color: #0b1628; background: linear-gradient(145deg,#f1d77f,#c69b28);
       border: 1px solid rgba(255,239,190,.65);
@@ -388,7 +395,7 @@
       font-size: 1.45rem;
     }
     #radwanAssistantPanel {
-      position: fixed; z-index: 1001; left: 12px; bottom: 174px;
+      position: fixed; z-index: 1002; left: 12px; bottom: 174px;
       width: min(440px,calc(100vw - 24px)); height: min(590px,calc(100dvh - 205px));
       min-height: 340px; display: flex; flex-direction: column; overflow: hidden;
       border: 1px solid rgba(212,175,55,.42); border-radius: 20px;
@@ -776,6 +783,7 @@
   </main>
 
   
+  <div id="radwanAssistantBackdrop" hidden aria-hidden="true"></div>
   <button id="radwanAssistantLauncher" type="button" aria-label="افتح مساعد رضوان" aria-expanded="false">✦</button>
   <section id="radwanAssistantPanel" aria-label="محادثة رضوان" hidden>
     <div class="radwan-chat-head">
@@ -1868,6 +1876,7 @@
     (() => {
       const endpoint = "https://radwan-assistant.ahmaddadoo-1978.workers.dev/";
       const launcher = document.getElementById("radwanAssistantLauncher");
+      const backdrop = document.getElementById("radwanAssistantBackdrop");
       const panel = document.getElementById("radwanAssistantPanel");
       const close = document.getElementById("radwanAssistantClose");
       const form = document.getElementById("radwanAssistantForm");
@@ -1888,12 +1897,18 @@
 
       function setOpen(open) {
         panel.hidden = !open;
+        backdrop.hidden = !open;
         launcher.setAttribute("aria-expanded", String(open));
+        document.body.style.overflow = open ? "hidden" : "";
         if (open) setTimeout(() => input.focus(), 80);
       }
 
       launcher.addEventListener("click", () => setOpen(panel.hidden));
       close.addEventListener("click", () => setOpen(false));
+      backdrop.addEventListener("click", () => setOpen(false));
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !panel.hidden) setOpen(false);
+      });
 
       form.addEventListener("submit", async event => {
         event.preventDefault();
