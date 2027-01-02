@@ -122,7 +122,10 @@ export default {
           { role: "system", content: systemPrompt },
           ...messages
         ],
-        max_tokens: 450,
+        max_completion_tokens: 700,
+        chat_template_kwargs: {
+          enable_thinking: false
+        },
         temperature: 0.3
       });
 
@@ -152,7 +155,7 @@ export default {
           choiceKeys: choice && typeof choice === "object" ? Object.keys(choice) : [],
           messageKeys: message && typeof message === "object" ? Object.keys(message) : [],
           contentType: Array.isArray(rawContent) ? "array" : typeof rawContent,
-          contentPreview: typeof rawContent === "string" ? rawContent.slice(0, 500) : null,
+          contentPreview: rawContent === null ? "null" : typeof rawContent === "string" ? rawContent.slice(0, 500) : JSON.stringify(rawContent).slice(0, 500),
           finishReason: choice?.finish_reason ?? null,
           stopReason: choice?.stop_reason ?? null
         });
