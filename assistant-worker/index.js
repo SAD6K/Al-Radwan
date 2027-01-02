@@ -126,9 +126,20 @@ export default {
         temperature: 0.3
       });
 
-      const answer =
-        typeof result?.choices?.[0]?.message?.content === "string"
-          ? result.choices[0].message.content
+      const choice = result?.choices?.[0];
+      const message = choice?.message;
+      const rawContent = message?.content;
+
+      const answer = typeof rawContent === "string"
+        ? rawContent
+        : Array.isArray(rawContent)
+          ? rawContent.map(part =>
+              typeof part === "string"
+                ? part
+                : typeof part?.text === "string"
+                  ? part.text
+                  : ""
+            ).join("\\n")
           : typeof result?.response === "string"
             ? result.response
             : typeof result?.output_text === "string"
@@ -137,10 +148,13 @@ export default {
 
       if (!answer.trim()) {
         console.error("Radwan AI returned an empty or unrecognized response", {
-          resultType: typeof result,
           resultKeys: result && typeof result === "object" ? Object.keys(result) : [],
-          choicesType: typeof result?.choices,
-          firstChoiceKeys: result?.choices?.[0] && typeof result.choices[0] === "object" ? Object.keys(result.choices[0]) : []
+          choiceKeys: choice && typeof choice === "object" ? Object.keys(choice) : [],
+          messageKeys: message && typeof message === "object" ? Object.keys(message) : [],
+          contentType: Array.isArray(rawContent) ? "array" : typeof rawContent,
+          contentPreview: typeof rawContent === "string" ? rawContent.slice(0, 500) : null,
+          finishReason: choice?.finish_reason ?? null,
+          stopReason: choice?.stop_reason ?? null
         });
         return json({ error: "لم أتمكن من تجهيز إجابة الآن. حاول مجدداً." }, 502, origin);
       }
